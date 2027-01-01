@@ -1,0 +1,16 @@
+{
+  "name": "Мой Prop 22 — трекер заказов",
+  "short_name": "Prop 22",
+  "description": "Секундомер заказов, чаевые и прогноз заработка",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1417",
+  "theme_color": "#0b1417",
+  "icons": [
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

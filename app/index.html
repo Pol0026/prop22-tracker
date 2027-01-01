@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prop 22">
+<meta name="description" content="Личный секундомер заказов с расчётом заработка Prop 22, чаевыми и историей по дням.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<title>Prop 22 — мой трекер заказов</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1417;--panel:#152024;--panel2:#19282c;--border:#2a3b3e;--text:#f0f7f5;--muted:#a1b7b5;--mint:#8cf3bf;--green:#1ed78d;--amber:#f8d68a;--red:#fb9187;--shadow:0 14px 45px rgba(0,0,0,.13)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(650px 450px at 50% -170px,#23413a 0,transparent 85%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.3;transform:none!important}
+button:active:not(:disabled){transform:scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+input{min-width:0}
+.app{max-width:600px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(42px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+.logo{width:47px;height:47px;border-radius:15px;background:linear-gradient(140deg,#2f865e,#0d503b);display:grid;place-items:center;font-weight:850;font-size:19px;color:#e4fff1;box-shadow:0 5px 20px #0a513744;flex-shrink:0}
+.top h1{font-size:21px;line-height:1.13;letter-spacing:-.035em;margin:0 0 2px;font-weight:790}.tiny,.secondary{color:var(--muted);font-size:12px}.top .topRight{margin-left:auto;color:var(--mint);border:1px solid #2e5e4f;border-radius:22px;padding:6px 10px;font-size:11px;white-space:nowrap}
+.card{border:1px solid var(--border);border-radius:23px;background:var(--panel);padding:18px;margin-bottom:13px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(145deg,#1a3830 0%,#16242a 74%);border-color:#33544b;padding:21px 20px 19px}
+.eyebrow{text-transform:uppercase;letter-spacing:.11em;font-size:11px;font-weight:760;color:#a9d1c1}
+.heroValue{font-size:clamp(48px,14vw,66px);font-weight:840;letter-spacing:-.055em;line-height:1.17;font-variant-numeric:tabular-nums;margin:5px 0 7px}
+.goalLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#d8ebe4;font-size:13px;font-weight:590}
+.progress{height:11px;border-radius:100px;background:#355047;margin:19px 0 9px;overflow:hidden}
+.progressBar{width:0;height:100%;border-radius:100px;background:linear-gradient(90deg,#20d18b,#b2ffc8);transition:width .3s ease}
+.goalTabs{display:flex;gap:8px;margin-top:17px}.goalTab{flex:1;min-height:49px;border-radius:13px;border:1px solid #46685d;background:#223830;color:#dae9e2;font-weight:770;font-size:17px}
+.goalTab.selected{color:#062819;background:var(--mint);border-color:var(--mint)}
+.timerCard{padding:19px 18px 17px;text-align:center;background:linear-gradient(170deg,#172a2d,#142125)}
+.timerBadge{display:inline-flex;gap:8px;align-items:center;justify-content:center;border:1px solid #3a5250;border-radius:50px;padding:7px 12px;color:var(--muted);font-size:12px;font-weight:730}
+.dot{width:8px;height:8px;background:#6b8580;border-radius:50%}.timerBadge.isRunning{border-color:#369e75;background:#143c30;color:#baffd8}.timerBadge.isRunning .dot{background:#37e79a;box-shadow:0 0 0 5px #37e79a22;animation:blink 2s ease infinite}@keyframes blink{50%{opacity:.55}}
+.time{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";font-weight:800;letter-spacing:-.06em;white-space:nowrap;font-size:clamp(45px,13.5vw,70px);line-height:1.35;margin:9px 0 0}
+.liveRate{color:var(--mint);font-size:14px;font-weight:680;margin-bottom:15px}
+.actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action{min-height:91px;border-radius:19px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;font-size:23px;font-weight:850;letter-spacing:.025em;border:0}
+.action small{font-size:11px;font-weight:570;letter-spacing:0}.start{background:#42e69c;color:#052817;box-shadow:inset 0 -3px #0eaf65}.stop{background:#ff837b;color:#3a0e0b;box-shadow:inset 0 -3px #d24a43}
+.cancel{border:0;background:transparent;color:var(--muted);font-size:13px;margin-top:14px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.sectionTitle{margin:0 0 13px;font-size:18px;letter-spacing:-.02em;font-weight:765;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dayNav{display:flex;align-items:center;gap:8px;margin-bottom:14px}.navBtn{height:43px;min-width:43px;border:1px solid #3d5152;background:#1c2b2e;color:var(--text);border-radius:12px;font-size:25px;line-height:1}.dayCaption{flex:1;font-size:14px;font-weight:720;text-align:center}.todayBtn{height:38px;border:1px solid #436b5c;background:#244a3b;color:#c7ffdc;border-radius:11px;padding:0 10px;font-weight:650;font-size:12px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:14px 12px;border-radius:15px;border:1px solid #304448;background:#101d21;min-height:86px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:26px;letter-spacing:-.025em;font-weight:780;font-variant-numeric:tabular-nums;margin-top:3px}
+.divider{height:1px;background:#2b4041;margin:16px 0}.detail{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:13px}.detail span{color:var(--muted)}.detail strong{font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.warning{margin-top:11px;font-size:12px;line-height:1.5;color:#e4c992;background:#3b3023;padding:12px;border-radius:12px;border:1px solid #645034}
+.rowSplit{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}
+.softButton{border:1px solid #3c5651;background:#203831;color:#d8fff0;padding:11px 13px;border-radius:12px;font-weight:680;font-size:13px;min-height:44px}
+.orderList{display:flex;flex-direction:column;gap:8px}.order{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:#101e21;border:1px solid #334549;border-radius:16px;padding:13px 12px;color:var(--text);min-height:74px}.orderIndex{border-radius:11px;width:37px;height:39px;background:#26433a;display:grid;place-items:center;color:var(--mint);font-weight:780;flex-shrink:0}.orderDesc{flex:1;min-width:0}.orderDesc b{font-size:13px;display:block}.orderDesc small{font-size:11px;color:var(--muted);display:block;margin-top:2px}.order{flex-wrap:wrap}.orderMoney{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px 5px;text-align:left;flex:0 0 100%;padding-top:9px;border-top:1px solid #334549}.orderMoney .payActual b{color:#83c8ff}.orderMoney .payEstimate{text-align:right}.orderMoney .payAdjustment{text-align:center;padding-top:15px}.orderMoney .payAdjustment b{color:#c4b5fd;font-size:15px}.orderMoney .payAdjustment small{color:#c4b5fd;margin-bottom:3px}.orderMoney .payActual,.orderMoney .payEstimate,.orderMoney .payAdjustment{min-width:0}.orderMoney .payActual b,.orderMoney .payEstimate b{font-size:clamp(15px,4.5vw,21px)}.orderMoney .editHint{grid-column:1/-1;text-align:right}.orderMoney .payActual small,.orderMoney .payEstimate small{margin-bottom:3px}.orderMoney b{color:#b7ffd8;font-size:16px;white-space:nowrap}.orderMoney small{font-size:11px;color:var(--muted);display:block}.empty{padding:21px 12px;text-align:center;font-size:13px;color:var(--muted);background:#101c20;border-radius:13px;border:1px dashed #405258}
+.historyDays{display:flex;gap:8px;overflow:auto;padding:3px 0 7px;scrollbar-width:thin}.historyDay{flex:0 0 auto;padding:11px 13px;border:1px solid #3b5251;border-radius:12px;background:#14272a;color:var(--text);min-width:109px;text-align:left}.historyDay.active{border-color:var(--mint);background:#245342}.historyDay b{display:block;font-size:16px;margin-top:4px}.historyDay small{color:var(--muted);font-size:11px}
+summary{cursor:pointer;font-size:17px;font-weight:730;padding:5px 0;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'⌄';float:right;color:var(--muted);font-size:21px;transform:translateY(-3px)}details[open] summary::after{content:'⌃'}
+.field{margin:15px 0 0}.field label{display:block;color:#dcece9;font-size:13px;font-weight:710;margin-bottom:7px}.field input,.field select{width:100%;border:1px solid #49605e;border-radius:12px;background:#0e1c20;color:var(--text);height:49px;padding:9px 12px;font-size:18px;outline:none;font-variant-numeric:tabular-nums}.field input:focus{border-color:var(--mint)}.fieldNote{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.inputGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.inputGrid .field{margin-top:8px}.inputGrid label{font-size:11px;color:var(--muted)}
+.smallActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.smallActions button{flex:1;min-width:100px}
+.info{color:var(--muted);font-size:12px;line-height:1.58}.footer{text-align:center;padding:5px 8px 0;color:#9ab0ad;font-size:11px;line-height:1.65}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#d7ffee;color:#123d2b;padding:12px 17px;border-radius:12px;font-size:13px;font-weight:750;box-shadow:0 10px 30px #0007;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50;max-width:95vw}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;display:none;align-items:end;justify-content:center;background:#000b;z-index:20;padding:0}
+.modal.open{display:flex}.sheet{width:100%;max-width:600px;max-height:93dvh;overflow:auto;overscroll-behavior:contain;border-radius:25px 25px 0 0;border:1px solid #456057;border-bottom:0;background:#17262a;padding:22px 19px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -18px 65px #0007}
+.sheetBar{width:43px;height:5px;border-radius:8px;background:#58766c;margin:-6px auto 19px}.sheet h2{font-size:22px;margin:0 0 3px;letter-spacing:-.035em}.sheetSub{color:var(--muted);font-size:12px;margin:0 0 12px}
+.sheetSave{min-height:62px;width:100%;border:0;border-radius:15px;background:#75ecc0;color:#083524;font-size:19px;font-weight:820;margin-top:21px}.sheetDelete{background:transparent;border:0;color:var(--red);padding:12px 9px;margin-top:7px;font-size:13px}.sheetClose{border:0;background:transparent;color:var(--muted);padding:11px;font-size:13px}
+.app.isModalOpen{filter:none}body.modalOpen{overflow:hidden}
+@media(max-width:370px){.app{padding-left:12px;padding-right:12px}.card{padding:15px}.time{font-size:46px}.action{font-size:20px;min-height:84px}.heroValue{font-size:50px}.stat b{font-size:23px}}
+@media(min-width:730px){.app{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+[hidden]{display:none!important}.tabs6{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,100%);display:flex;background:#142226;border-top:1px solid #35494e;z-index:10;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:3px}.tabs6 button{flex:1;min-width:0;border:0;background:none;color:#a1b8b8;font-size:10px;padding:8px 1px;border-radius:9px}.tabs6 button b{display:block;font-size:20px}.tabs6 button.on{background:#293b38;color:#a4f5d1}.app{padding-bottom:100px}.platforms6{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.platforms6 button{min-width:0;background:#19282c;border:1px solid #35494e;border-radius:12px;color:white;padding:6px 2px;font-size:10px}.platforms6 button.on{border:2px solid #a4f5d1;background:#293e46}.brand6{width:42px;height:42px;border-radius:11px;display:inline-grid;place-items:center;flex-shrink:0;vertical-align:middle}.brand6 svg{width:100%;height:100%}.platforms6 .brand6{width:min(100%,48px);height:auto;aspect-ratio:1}.panel6{background:#1c3034;border-radius:16px;padding:14px;margin:10px 0}.purple6{background:#29243d;border-radius:16px;padding:18px;text-align:center;color:#c4b5fd}.purple6 b,.green6 b{display:block;font-size:32px}.green6{background:#203c34;border-radius:16px;padding:18px;text-align:center;color:#a4f5d1}.line6{display:flex;align-items:center;justify-content:space-between;gap:8px}.line6 small{color:var(--muted)}.panel6 summary{display:block}.panel6 summary:after{display:none}.pay6{color:#c4b5fd;font-size:22px;font-weight:800}.day6{color:#a4f5d1;text-align:right}.day6 small{display:block;color:var(--muted)}.panel6 input,.panel6 select{max-width:100%}.bar6{height:8px;background:#0d191d;border-radius:8px;overflow:hidden}.bar6 i{display:block;background:#a4f5d1;height:100%}.sheet .orderMoney{margin-top:14px}.sheet .field input::placeholder{color:#82928f}.brandname6{font-size:12px;color:var(--muted)}
+
+/* V6.1: safe-area navigation and compact time controls */
+html,body{max-width:100%;overflow-x:clip}
+.tabs6{top:0;bottom:auto;border-top:0;border-bottom:1px solid #35494e;padding:calc(env(safe-area-inset-top,0px) + 6px) 5px 8px;gap:3px}
+.tabs6 button{font-size:11px;min-height:56px;padding:6px 0;white-space:nowrap}.tabs6 button b{font-size:23px;line-height:1.15;margin-bottom:4px}
+.app{padding-top:calc(env(safe-area-inset-top,0px) + 86px);padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+.modal{padding-top:env(safe-area-inset-top,0px);padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+.sheet{min-width:0;max-width:min(600px,100%);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);overflow-x:hidden;padding-inline:14px}
+.sheet .panel6,.sheet .field,.sheet .inputGrid>*{min-width:0;max-width:100%}.sheet .inputGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet .inputGrid:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sheet input{min-width:0;max-width:100%;width:100%}.sheet input[type=time]{display:block;appearance:none;-webkit-appearance:none;text-align:center;padding:8px 4px;font-size:16px}.sheet input[type=time]::-webkit-date-and-time-value{text-align:center;margin:0;min-width:0}.platforms6{grid-template-columns:repeat(3,minmax(0,1fr))}.platforms6 button{overflow-wrap:anywhere}
+.todayDate6{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:600;margin:0 0 12px;line-height:1.4}.hero .todayDate6{font-size:17px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #36594e}.todayDate6 .dateWeek{color:#c4b0ff;font-weight:700}.todayDate6 .dateNumber{color:#83c8ff}.todayDate6 svg{width:19px;height:19px;flex:none;color:#c4b0ff}
+ .help67{display:inline-flex;align-items:center;justify-content:center;border:1px solid #76669c;background:#403650;color:#d5c4ff;border-radius:50%;width:27px;height:27px;padding:0;font-weight:bold;flex-shrink:0;vertical-align:middle;margin-left:6px}.time67{background:#29263b;padding:13px 15px}.time67row{display:flex;align-items:center;gap:6px;justify-content:space-between}.time67row strong{color:#d5c4ff;font-size:21px;white-space:nowrap}.time67row small{display:block;color:#b8aecf}.time67track{height:8px;background:#484057;border-radius:8px;overflow:hidden;margin-top:10px}.time67track i{display:block;height:100%;background:#b9a0f5;border-radius:8px;transition:width .2s}.blue67{background:#1c303b;color:#83c8ff}.helpdialog67{background:#203238;color:#edf5f5;border:1px solid #52616a;border-radius:18px;padding:20px;width:min(90vw,420px);box-sizing:border-box}.helpdialog67::backdrop{background:#0009}.helpdialog67 p{white-space:pre-line;line-height:1.5}.helpdialog67 button{width:100%}
+.forecastHeading68{display:flex;align-items:center;justify-content:space-between;gap:6px}.forecastHeading68 .eyebrow{min-width:0;letter-spacing:.07em}.hero{padding:15px 18px}.hero .todayDate6{margin-bottom:8px;padding-bottom:7px}.heroValue{font-size:clamp(44px,12vw,60px);margin:2px 0 5px}.hero .progress{margin:12px 0 7px}.hero .goalTabs{margin-top:9px}.hero .goalTab{min-height:44px}.timerCard{padding:14px 16px}.timerCard .time{margin-top:4px;line-height:1.2}.timerCard .liveRate{margin-bottom:10px}.timerCard .action{min-height:76px}.time67{margin-bottom:10px}.time67row strong{font-size:clamp(16px,5vw,21px)}
+.platform69 summary{list-style:none;cursor:pointer}.platform69 summary::-webkit-details-marker{display:none}.platform69 .line6{margin:9px 0}.platform69 small{color:#aabac0}.date69{border-top:1px solid #405057;margin-top:12px;padding-top:10px;display:grid;gap:5px}.date69 b{color:#83c8ff;font-size:15px}.waiting69{background:#203e4c;color:#83c8ff;border-radius:12px;padding:12px;margin-top:12px}.platform69 details[open]>summary{margin-bottom:12px}
+/* V6.9.1: compact timer screen only */
+#mainApp > .time67{padding:10px 13px;margin-bottom:8px}
+#mainApp > .time67 .time67track{margin-top:7px;height:7px}
+#mainApp > .hero{padding:11px 14px;margin-bottom:8px}
+#mainApp > .hero .todayDate6{font-size:15px;margin-bottom:5px;padding-bottom:5px}
+#mainApp > .hero .heroValue{font-size:clamp(40px,11vw,54px);line-height:1.1;margin:2px 0 4px}
+#mainApp > .hero .progress{height:8px;margin:8px 0 5px}
+#mainApp > .hero .goalTabs{margin-top:5px}
+#mainApp > .timerCard{padding:10px 13px;margin-bottom:8px}
+#mainApp > .timerCard .timerBadge{padding:4px 10px}
+#mainApp > .timerCard .time{font-size:clamp(43px,12vw,62px);line-height:1.1;margin:3px 0}
+#mainApp > .timerCard .liveRate{margin-bottom:7px}
+#mainApp > .timerCard .action{min-height:76px}
+
+#earn6 .adjStrip694{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#302b43;color:#c4b0ff;border-radius:12px;padding:12px;margin:12px 0 8px;text-align:left;font-size:15px}#earn6 .adjStrip694 strong{font-size:21px;white-space:nowrap;color:#c4b0ff}#earn6 .earnNote694{display:block;color:#a5b5bb}#earn6 .blue67,#earn6 .green6{margin-bottom:12px}#earn6 .hour694 strong{color:#9cebc7}
+#shiftClock{font-size:22px;font-variant-numeric:tabular-nums;color:#a4f5d1}
+#shiftToggle{width:100%;padding:13px;background:#a4f5d1;color:#0b2420;font-size:17px;font-weight:800;border-radius:14px}
+#shiftToggle.running{background:#412c24;color:#ffc5a5;border:1px solid #875844}
+.shiftGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0;color:#acc2c7;font-size:13px}
+.shiftGrid div{padding:10px;background:#102024;border-radius:12px;min-width:0}
+.shiftGrid b{display:block;color:#eefafb;font-size:clamp(16px,4.8vw,22px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.shiftGrid div:nth-child(2) b{color:#a4f5d1}
+#shiftLog summary{padding:11px 0;font-size:15px;cursor:pointer;color:#99cfff}
+#shiftList details{border-top:1px solid #34464a}
+</style>
+<style>.cal692{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.week692{background:#23363e;border:1px solid #34454c;border-radius:12px;padding:5px;margin:6px 0}.week692:nth-of-type(even){background:#29333e}.chosen692{background:#3b3150!important;border-color:#b49aee}.day692{border:0;border-radius:8px;background:#263238;color:#b5c4ce;min-width:0;padding:6px 0;font-size:14px;min-height:48px}.day692 span{display:block;font-size:12px;min-height:15px}.work692{background:#294a41;color:#9cebc7}.rest692,.restBanner692{background:#377da1;color:#d3f0ff}.pick692{outline:2px solid #c4b0ff;outline-offset:-2px}.outside692{opacity:.55}.day692:disabled{opacity:.45}.weekSum692{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#c4b0ff;padding:10px 4px;text-align:left;font-size:12px}.weekSum692 b{color:#9cebc7;white-space:nowrap}.restBanner692{padding:16px;border-radius:14px;margin:10px 0}.restBanner692 p{margin:6px 0 0}</style><style>.celebrate693{position:relative;overflow:hidden;text-align:center;border:1px solid var(--celebrate-border);background:var(--celebrate-bg);color:var(--celebrate-fg);border-radius:14px;padding:8px 10px}.celebrate693 b{font-size:18px;display:block}.celebrate693 small{display:block;color:inherit;font-size:12px}.active693{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#a5b5bb}.active693 strong{color:#83c8ff;font-size:16px;white-space:nowrap}.pay693 strong,.pay693 span{color:#83c8ff!important}.adj693 strong,.adj693 span{color:#c4b0ff!important}.break693{background:#15262c;border-radius:10px;padding:4px 10px;margin:5px 0}.break693 .detail{font-size:13px}.break693 strong{color:#83c8ff}.confetti693{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}.confetti693 i{position:absolute;top:-15px;width:7px;height:12px;border-radius:2px;animation:fall693 2.5s ease-in forwards}@keyframes fall693{to{transform:translate(var(--dx),105vh) rotate(720deg);opacity:0}}@media(prefers-reduced-motion:reduce){.confetti693{display:none}}</style><style>
+#shiftCard{padding:10px 13px 12px;margin-bottom:8px;background:#142629;border-color:#32514d}
+.shiftTop{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-bottom:8px;color:#b4ccca;font-size:13px;font-weight:550}
+.shiftTop div+div{border-left:1px solid #355053}
+.shiftTop b,.shiftTop #shiftClock{display:block;font-size:clamp(23px,7vw,32px);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--text)}
+#shiftToggle{padding:9px;min-height:44px;font-size:16px}
+#shiftToggle.running{background:#392429;border-color:#754044;color:#ffaba5}
+</style><style>
+.actions7{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.actions7 button{border:none;min-height:47px;border-radius:14px;font-size:clamp(12px,3.45vw,16px);font-weight:760;color:#112024;background:#8cf3bf;padding:4px 0}
+#shiftPause{background:#ffda82}#shiftEnd{background:#ff9189}.actions7 button:disabled{opacity:.39}
+#shiftHint:not(:empty){display:block;text-align:center;margin-top:6px;color:#b5d0cb;font-size:11px}
+#history6{padding:12px 6px}#history6 .sectionTitle{margin-left:7px}
+#history6 .week692{padding:4px 2px}#history6 .cal692{gap:2px}
+#history6 .day692{font-variant-numeric:tabular-nums;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;letter-spacing:-.3px;overflow:hidden}
+.day692 b,.day692 small{display:block;color:white;font-size:clamp(10px,2.95vw,14px);line-height:1.25}
+.day692 small{color:#94d6ff;font-size:clamp(10px,2.8vw,13px)}
+#history6 .weekSum692{padding:9px 5px;font-size:12px}
+#tools7{background:#152529;color:#edf9f7;border:1px solid #365157;width:min(96%,480px);max-height:87dvh;padding:16px;border-radius:22px;overflow-y:auto;overscroll-behavior:contain}
+#tools7::backdrop{background:#030e12bf}#tools7 h3{margin:8px 0 16px}#tools7 label{display:block;margin-top:12px;color:#b6cbc9}
+#tools7 :is(input,textarea,select){display:block;width:100%;min-width:0;max-width:100%;font-size:16px;border:1px solid #48706b;background:#0d1a1d;color:white;border-radius:12px;padding:10px 5px;min-height:44px;margin:6px 0;user-select:text;-webkit-user-select:text}
+#tools7 input::-webkit-date-and-time-value{text-align:left}
+#check7,.pause7{margin-top:12px;padding:10px;background:#1c3236;border-radius:14px}
+.full7{width:100%;margin-top:10px;min-height:45px}.ok7{background:#93f5c5!important;color:#0a2821!important;font-weight:800}
+#earn6 .rowSplit{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#earn6 .rowSplit button{padding:9px 1px;font-size:13px}
+#history6 .rowSplit button{font-size:13px;padding:10px 6px}
+#tools7 button:disabled{opacity:.45}body:has(#tools7[open]){overflow:hidden}
+</style><style>
+#shiftHint:not(:empty){font-size:10px;line-height:1.2}
+#history6 .rowSplit{margin-bottom:8px}
+.day692 span{line-height:15px}
+#tools7 textarea{font:14px monospace}
+#tools7 :is(input,textarea,select){font-size:16px}
+@media(max-width:380px){#history6 .weekSum692{font-size:11px}#mainApp>.timerCard .action{min-height:65px}.app{padding-inline:9px}.tabs6 button{font-size:10px}}
+</style><style>
+.card72,#text72{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1f21;border:1px solid #365659;padding:12px;border-radius:14px;margin-top:10px;line-height:1.55;font-size:14px}
+.warn72{color:#ffd292;border-color:#77593a}
+#patch72,#text72{user-select:text;-webkit-user-select:text}
+#tips7{flex:1}
+</style><style>
+.adjColor74,.calAdj74{color:#d5b6ff!important}
+.calAdj74,.calBonus74{font-weight:700;font-size:clamp(8px,2.35vw,11px)!important;white-space:nowrap;letter-spacing:-.5px;max-width:100%}
+.calBonus74{color:#ffda85!important}.income74{background:#3c2e53;color:#ecd9ff}
+.posted74,.bonus74{border:1px solid #8462b7;background:#332744;color:#e3ceff;border-radius:10px;padding:6px 9px;margin:7px 0}
+.posted74 .detail strong,.posted74 .detail span{color:#e3ceff}.posted74 small,.bonus74 small{display:block;font-size:11px;line-height:1.4;color:inherit}
+.bonus74{background:#453a22;border-color:#8e713a;color:#ffe1a3}.bonus74 .detail span,.bonus74 .detail strong{color:#ffe1a3}
+#history6 .day692{min-height:112px}
+</style></head>
+<body>
+<main class="app" id="mainApp">
+  <header class="top" hidden>
+    <div class="logo" aria-hidden="true">22</div>
+    <div><h1>Мой Prop 22</h1><div class="tiny">Трекер заказов · $0.40 / мин</div></div>
+    <div class="topRight" id="storageStatus" role="status">✓ Локально</div>
+  </header>
+
+  <section class="card" id="shiftCard">
+<div class="shiftTop"><div><span id=shiftName>Время смены</span><b id="shiftClock"></b></div><div>Прогноз за час<b id="shiftHourly"></b></div></div>
+<div class="actions7"><button id="shiftStart">Вышел<br>работать</button><button id="shiftPause">Пауза</button><button id="shiftEnd">Закончил<br>работать</button></div><small id="shiftHint"></small></section>
+  <section class="card time67"><div id="remaining693"><div class="time67row"><div>Осталось отработать<small>Активного времени</small></div><strong id="moreTime">11 ч 40 м</strong><button type="button" class="help67" data-help67="time" aria-label="Об активном времени">?</button></div><div class="time67track" role="progressbar" aria-label="Прогресс к цели по времени" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="timeTrack67"><i id="timeBar67"></i></div></div><div id="celebrate693" class="celebrate693" hidden></div><div class="active693"><span>◷ Активное время за день</span><strong id="active693">0 ч 00 м</strong></div></section>
+  <section class="card hero" aria-labelledby="forecastLabel">
+    <div class="todayDate6" id="heroDate6"></div><div class="forecastHeading68"><div class="eyebrow" id="forecastLabel">Прогноз заработка за день</div><button type="button" class="help67" data-help67="forecast" aria-label="О прогнозе">?</button></div>
+    <div class="heroValue" id="totalValue">$0.00</div>
+    <div class="goalLine"><span id="goalStatus">До цели $280.00</span><span id="goalPercent">0%</span></div>
+    <div class="progress" role="progressbar" aria-label="Прогресс к дневной цели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progressBar" id="progressBar"></div></div>
+    <div class="tiny" style="color:#bedbd1">Цель на день</div>
+    <div class="goalTabs" aria-label="Цель на день">
+      <button class="goalTab" type="button" data-goal="250">$250</button>
+      <button class="goalTab selected" type="button" data-goal="280">$280</button>
+      <button class="goalTab" type="button" id="customGoalBtn" aria-pressed="false">Своя ✎</button>
+    </div>
+  </section>
+
+  <section class="card timerCard" aria-label="Секундомер заказа">
+    <div class="timerBadge" id="timerBadge"><span class="dot"></span><span id="timerState">Можно начинать заказ</span></div>
+    <div class="time" id="timerClock" role="timer" aria-live="off">00:00:00</div>
+    <div class="liveRate" id="timerEarnings">$0.00 за текущий заказ</div>
+    <div class="actionGrid">
+      <button type="button" class="action start" id="startBtn"><span>▶ START</span><small>Принял заказ</small></button>
+      <button type="button" class="action stop" id="stopBtn" disabled><span>■ STOP</span><small>Закончил заказ</small></button>
+    </div>
+    <button type="button" id="cancelBtn" class="cancel" hidden>Отменить таймер без сохранения</button>
+  </section>
+
+  <section class="card">
+    <div class="sectionTitle">Итоги дня <span class="tiny" id="orderCount">0 заказов</span></div>
+    <nav class="dayNav" aria-label="Выбор дня">
+      <button type="button" class="navBtn" id="prevDay" aria-label="Предыдущий день">‹</button>
+      <div class="dayCaption" id="dayLabel">Сегодня</div>
+      <button type="button" class="navBtn" id="nextDay" aria-label="Следующий день">›</button>
+      <button type="button" class="todayBtn" id="todayBtn">Сегодня</button>
+    </nav>
+    <div class="statGrid">
+      <div class="stat"><span>Активное время</span><b id="activeTime">0 ч 00 м</b></div>
+      <div class="stat"><span>Чаевые</span><b id="tipsTotal">$0.00</b></div>
+      <div class="stat" style="background:#1b303e;border-color:#41677d"><span style="color:#83c8ff">Заработано без Adjustment</span><b id="timeMoney" style="color:#83c8ff">$0.00</b><span style="font-size:12px;color:#83c8ff">База + чаевые</span></div>
+      <div class="stat"><span>Ещё до цели</span><b id="remaining">$280.00</b></div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="detail"><span>Base Pay (из заполненных заказов)</span><strong id="baseTotal">—</strong></div>
+    <div style="margin-top:14px;padding:16px;border:1px solid #8b5cf6;border-radius:16px;background:rgba(139,92,246,.14)"><div style="color:#c4b5fd;font-weight:700">Adjustment за день</div><strong id="adjTotal" style="display:block;font-size:34px;color:#c4b5fd;margin-top:5px">$0.00</strong><div style="font-size:12px;color:#c4b5fd">Прогноз по заказам и фактические начисления</div><div id="dayRows" style="font-size:14px;margin-top:8px"></div></div>
+    <p class="fieldNote" id="adjustmentNote">Чтобы оценить adjustment, добавь Base Pay к каждому завершённому заказу.</p>
+  </section>
+
+<section class="card"><div id="shiftInfo"></div><button class="softButton full7" data-chat72>Внести изменения из чата</button>    </section>
+<section class="card" id="ordersCard">
+    <div class="sectionTitle">Заказы <button type="button" class="softButton" id="addManual">+ Добавить</button></div>
+    <div class="orderList" id="ordersList"><div class="empty">Пока заказов нет. Нажми START, когда примешь заказ.</div></div>
+    <div class="fieldNote" style="margin-top:12px">Нажми на любой заказ, чтобы исправить время, чаевые или Base Pay. *Прогноз заказа включает только положительную разницу. В итоге дня плюсы и минусы учитываются вместе по каждой платформе.</div>
+  </section>
+
+  <section class="card" id="history6">
+    <h2 class="sectionTitle">Рабочий календарь</h2>
+    <div class="rowSplit"><button id="manual7" class="softButton">+ Смена вручную</button><button id="tips7" class="softButton ok7">Из чата</button></div><div id="historyDays"></div>
+    <p class="fieldNote">История хранится на этом устройстве и в этом браузере. Для надёжности делай резервную копию.</p>
+  </section>
+
+  <section class="card" id="settings6">
+    <button class="softButton full7 ok7" id="mail73">Правки по ссылке</button><details id="settingsDetails">
+      <summary>Настройки и резервная копия · 7.4.0</summary>
+      <div class="field"><label for="rate">Твоя средняя ставка за активную минуту, $</label><input type="number" inputmode="decimal" id="rate" min="0.01" max="3" step="0.01" value="0.40"><p class="fieldNote">По умолчанию $0.40. Это твоя оценка с учётом миль, не фиксированная ставка закона.</p></div>
+      <div class="inputGrid" style="grid-template-columns:1fr 1fr">
+        <p class="fieldNote" style="grid-column:1/-1">Для старых дней без смен. Если есть смена, календарь использует её часы.</p><div class="field"><label for="onlineHours">Вручную · часов работы</label><input type="number" inputmode="numeric" id="onlineHours" min="0" max="48" step="1" value="0"></div>
+        <div class="field"><label for="onlineMinutes">Вручную · минут работы</label><input type="number" inputmode="numeric" id="onlineMinutes" min="0" max="59" step="1" value="0"></div>
+      </div>
+      <div class="detail"><span>Активность / время работы</span><strong id="utilization">—</strong></div>
+      <div class="detail"><span>Средний доход / час работы</span><strong id="realHourly">—</strong></div>
+      <button class="softButton full7" data-chat72>Внести изменения из чата</button><div class="smallActions">
+        <button type="button" class="softButton" id="exportBtn">↓ Сохранить копию</button>
+        <button type="button" class="softButton" id="importBtn">↑ Восстановить</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="warning" id="saveWarning">Секундомер помнит момент START: если закрыть приложение, при возвращении он пересчитает прошедшее время. Но хранение в предпросмотре ChatGPT может быть ненадёжным. Для постоянного использования открой калькулятор с отдельного веб-адреса в Safari и добавь на экран «Домой».</div>
+      <p class="fieldNote" style="margin-top:12px">Резервная копия — файл JSON с заказами и настройками. Она нужна, если сменишь браузер, телефон или очистишь данные сайтов.</p>
+      <button type="button" class="sheetDelete" id="eraseBtn">Удалить все записи из этого калькулятора</button>
+    </details>
+  </section>
+
+  <p class="footer">Приблизительный прогноз: активное время × выбранная ставка + чаевые. Реальный Prop 22 учитывает активное время и мили, а adjustment определяется по расчётному периоду. Значения до расходов и налогов. Нажимай кнопки только после безопасной остановки автомобиля.</p>
+<section id="adjust6" hidden></section><section id="earn6" hidden></section><nav class="tabs6" id="tabs6"><button data-tab="timer" class="on"><b>◴</b>Таймер</button><button data-tab="history"><b>↶</b>История</button><button data-tab="adjust"><b>▣</b>Adjustment</button><button data-tab="earn"><b>▥</b>Заработок</button><button data-tab="settings"><b>⚙</b>Настройки</button></nav></main>
+
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheetBar"></div>
+    <h2 id="sheetTitle">Заказ завершён</h2>
+    <p class="sheetSub" id="sheetSubtitle">Проверь время и добавь чаевые</p>
+    <form id="editForm"><div class="field"><label>Платформа доставки</label><div id="platform6" class="platforms6"></div></div><div class="panel6"><div class="inputGrid" style="grid-template-columns:1fr 1fr"><div class="field"><label>Начало</label><input id="start6" type="time"></div><div class="field"><label>Конец</label><input id="end6" type="time"></div></div><div class="tiny">Активное время</div>
+      <div class="inputGrid">
+        <div class="field"><label for="editHours">Часов</label><input type="number" id="editHours" inputmode="numeric" min="0" max="48" step="1" required></div>
+        <div class="field"><label for="editMinutes">Минут</label><input type="number" id="editMinutes" inputmode="numeric" min="0" max="59" step="1" required></div>
+        <div class="field"><label for="editSeconds">Секунд</label><input type="number" id="editSeconds" inputmode="numeric" min="0" max="59" step="1" required></div>
+      </div>
+      <p class="fieldNote">При необходимости исправь длительность.</p></div><div class="field panel6"><label style="color:#83c8ff">Активный пробег · мили</label><input id="miles6" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00"><div class="fieldNote" id="mode6"></div></div>
+      <div class="field"><label for="editTips">Чаевые за этот заказ, $</label><input type="number" id="editTips" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="field"><label for="editBase">Base Pay за заказ, $ (необязательно) <button type="button" class="help67" data-help67="base">?</button></label><input type="number" id="editBase" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="orderMoney"><div class="payActual"><small>Оплата заказа</small><b id="editPaid6">—</b></div><div class="payAdjustment"><small>Adjustment</small><b id="editAdj6">—</b></div><div class="payEstimate"><small>Итого*</small><b id="editEstimate">$0.00</b></div></div>
+      <button type="submit" class="sheetSave">✓ СОХРАНИТЬ ЗАКАЗ</button>
+    </form>
+    <div class="rowSplit"><button type="button" class="sheetDelete" id="deleteOrder">Удалить заказ</button><button type="button" class="sheetClose" id="closeModal">Закрыть</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">Сохранено</div>
+<dialog id="tools7"><div class="line6"><h3 id="title7"></h3><button class="softButton" id="close7" aria-label="Закрыть">✕</button></div><div id="content7"></div></dialog><script>
+(()=>{
+'use strict';
+const KEY='prop22_tracker_v2';const $=id=>document.getElementById(id);
+const money=n=>'$'+(Math.round((Number(n)+Number.EPSILON)*100)/100).toFixed(2);
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):min));
+const p2=n=>String(n).padStart(2,'0');
+const localDate=(date=new Date())=>`${date.getFullYear()}-${p2(date.getMonth()+1)}-${p2(date.getDate())}`;
+const dateFromKey=key=>{const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d,12)};
+const changeDate=(key,delta)=>{const d=dateFromKey(key);d.setDate(d.getDate()+delta);return localDate(d)};
+const fullDate62=key=>{const d=dateFromKey(key),w=new Intl.DateTimeFormat('ru-RU',{weekday:'long'}).format(d),n=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(d).replace(/\s*г\.$/,'');return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg><span class="dateWeek">${w.charAt(0).toUpperCase()+w.slice(1)}</span><span class="dateNumber">${n}</span>`};
+const ruDate=(key)=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',weekday:'short'}).format(dateFromKey(key));
+const minsAndSec=seconds=>{const s=Math.max(0,Math.floor(seconds));return `${Math.floor(s/3600)} ч ${p2(Math.floor(s%3600/60))} м`};
+const clock=seconds=>{const s=Math.max(0,Math.floor(seconds));return `${p2(Math.floor(s/3600))}:${p2(Math.floor(s%3600/60))}:${p2(s%60)}`};
+const timeOf=epoch=>new Date(epoch).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const validGoal=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0.01&&n<=100000?Math.round(n*100)/100:null};
+const emptyState=()=>({version:2,settings:{goal:280,rate:.40},orders:[],shifts:[],active:null,onlineByDate:{},payments:{},bonuses:{},calendars:{},timeRate:.338,mileRate:.37,weeklyGoal:2000,monthlyGoal:8000,achievements:{}});
+let state=emptyState(),dateView=localDate(),editingId=null,storageWorks=true,toastTimer;
+function normalize(raw){
+  const s=emptyState();if(!raw||typeof raw!=='object')return s;
+  s.settings.goal=validGoal(raw.settings?.goal)??280;
+  s.settings.rate=clamp(raw.settings?.rate??.40,.01,3);
+  s.orders=Array.isArray(raw.orders)?raw.orders.filter(o=>o&&typeof o==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)).map(o=>({id:String(o.id||Date.now()+Math.random()),date:o.date,startMs:Number(o.startMs)||0,endMs:Number(o.endMs)||0,durationSec:Math.floor(clamp(o.durationSec,0,172800)),tips:clamp(o.tips,0,100000),base:o.base===null||o.base===undefined||o.base===''?null:clamp(o.base,0,100000),manual:Boolean(o.manual),platform:["spark","dd","gh","uber","veho","flex"].includes(o.platform)?o.platform:"",miles:o.miles==null||o.miles===""?null:clamp(o.miles,0,100000),rateUsed:o.rateUsed==null?null:clamp(o.rateUsed,.001,3),mileRateUsed:o.mileRateUsed==null?null:clamp(o.mileRateUsed,0,3)})):[];
+  if(raw.active&&Number.isFinite(Number(raw.active.startMs))&&Number(raw.active.startMs)>0&&Number(raw.active.startMs)<=Date.now()+60000){s.active={startMs:Number(raw.active.startMs),date:/^\d{4}-\d{2}-\d{2}$/.test(raw.active.date)?raw.active.date:localDate()}}
+  if(Array.isArray(raw.shifts))for(const {start,end,breaks=[]} of raw.shifts.filter(x=>x&&typeof x==='object')){
+    const prev=s.shifts.at(-1);
+    if(Number.isSafeInteger(start)&&start>0&&start<8640000000000000&&(end===null||(Number.isSafeInteger(end)&&end>start&&end<8640000000000000))&&(!prev||prev.end!==null&&start>=prev.end)){
+ let cursor=start;for(const p of breaks){if(!Array.isArray(p)||!Number.isSafeInteger(p[0])||p[0]<cursor||!(p[1]===null&&end===null||Number.isSafeInteger(p[1])&&p[1]>p[0]&&p[1]<=(end??Infinity)))throw Error('Проверь паузы');cursor=p[1]??Infinity}
+ s.shifts.push({start,end,breaks})}
+  }
+  if(raw.onlineByDate&&typeof raw.onlineByDate==='object'){for(const [k,v] of Object.entries(raw.onlineByDate)){if(/^\d{4}-\d{2}-\d{2}$/.test(k))s.onlineByDate[k]=Math.floor(clamp(v,0,2880))}}
+  for(const k of ['timeRate','mileRate','weeklyGoal','monthlyGoal'])if(Number.isFinite(Number(raw[k]))&&Number(raw[k])>0)s[k]=Number(raw[k]);
+  if(raw.payments&&typeof raw.payments==='object')for(const [key,p] of Object.entries(raw.payments)){
+ if(!/^(dd|spark|uber|veho|gh|flex)\|\d{4}-\d{2}-\d{2}$/.test(key)||!Number.isFinite(p?.amount)||Math.abs(p.amount)>1000000||[p.date,p.posted].some(d=>d&&!/^\d{4}-\d{2}-\d{2}$/.test(d)))throw Error('Проверь выплаты');
+ if(p.parts!=null&&(!Array.isArray(p.parts)||!p.parts.length||p.parts.length>100||p.parts.some(v=>!Number.isFinite(v)||Math.abs(v)>1000000)||Math.round(p.parts.reduce((a,v)=>a+v,0)*100)!==Math.round(p.amount*100)))throw Error('Проверь части доплаты');
+ s.payments[key]=p}
+ if(raw.bonuses&&typeof raw.bonuses==='object')for(const [key,v] of Object.entries(raw.bonuses)){
+ if(!/^(dd|spark|uber|veho|gh|flex)\|20\d\d-\d\d-\d\d\|20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(key)||!Number.isFinite(v?.amount)||Math.abs(v.amount)>1000000)throw Error('Проверь компенсации');
+ s.bonuses[key]={amount:v.amount}
+ }
+ if(raw.calendars&&typeof raw.calendars==='object')for(const [key,c] of Object.entries(raw.calendars)){
+ if(!['dd','spark','uber','veho','gh','flex'].includes(key)||c.anchor&&!/^\d{4}-\d{2}-\d{2}$/.test(c.anchor)||c.delay!=null&&!Number.isFinite(c.delay))throw Error('Проверь периоды');s.calendars[key]=c}
+  if(raw.achievements&&typeof raw.achievements==='object')for(const [d,a] of Object.entries(raw.achievements)){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&a&&Number.isInteger(a.theme)&&a.theme>=0&&a.theme<4&&Number.isInteger(a.phrase)&&a.phrase>=0&&a.phrase<30&&validGoal(a.goal)!=null)s.achievements[d]={theme:a.theme,phrase:a.phrase,goal:Number(a.goal)};}
+  return s;
+}
+try{const prev=localStorage.getItem(KEY);if(prev)state=normalize(JSON.parse(prev));localStorage.setItem('__prop22_test','1');localStorage.removeItem('__prop22_test')}catch(e){storageWorks=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageWorks=true;$('storageStatus').textContent='✓ Сохранено';$('storageStatus').style.color='var(--mint)'}catch(e){storageWorks=false;$('storageStatus').textContent='⚠ Нет сохранения';$('storageStatus').style.color='var(--amber)';$('saveWarning').textContent='В этом просмотре браузер блокирует сохранение. Не используй трекер для важных записей здесь. Открой его с постоянного HTTPS-адреса в Safari.'}}
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+function buzz(){try{navigator.vibrate?.(20)}catch(e){}}
+function activeSeconds(){return state.active?Math.max(0,Math.floor((Date.now()-state.active.startMs)/1000)):0}
+function selectedOrders(){return state.orders.filter(o=>o.date===dateView)}
+// Forecasts belong to orders; dated actual postings belong only to the posting day.
+function dayForecast(items,date=null){
+ const a=allocations6(),groups=new Map();let total=0,adj=0;
+ for(const o of items){const delta=extra7(o,a);total+=amount7(o,a);adj+=delta;
+ const name=(P6[o.platform]?.[0]||'Без платформы')+(o.base==null?' · оценка без базы':'');
+ groups.set(name,(groups.get(name)||0)+delta)}
+ const actual=date?actual74(date,date):0,bonus=date?bonus74(date,date):0;
+ return {total:usd(total+actual+bonus),orderTotal:usd(total),adj:usd(adj+actual),forecast:usd(adj),actual,bonus,rows:[...groups].map(([name,delta])=>({name,delta}))}
+}
+function dayLines(items,date){
+ return dayForecast(items).rows.filter(row=>row.delta!==0).map(row=>line6(row.name+' · прогноз Adjustment',signed6(row.delta))).join('')+postingLines74(date,date);
+}
+function daily(){
+  const items=selectedOrders(),running=state.active&&state.active.date===dateView?activeSeconds():0;
+  const sec=items.reduce((n,o)=>n+o.durationSec,0)+running;
+  const tips=items.reduce((n,o)=>n+o.tips,0),base=items.reduce((n,o)=>n+(o.base??0),0);
+  const known=items.filter(o=>o.base!==null);
+  const complete=items.length>0&&items.every(o=>o.base!==null)&&running===0;
+  const forecast=dayForecast(items,dateView),adj=forecast.adj;
+  const total=forecast.total+running/60*state.settings.rate;
+  return{...forecast,items,sec,tips,base,complete,total,adj,knownCount:known.length,running};
+}
+function updateClock(){
+ const run=Boolean(state.active);$('timerBadge').classList.toggle('isRunning',run);
+ $('timerState').textContent=run?'Заказ выполняется':'Можно начинать заказ';
+ $('timerClock').textContent=clock(activeSeconds());
+ $('timerEarnings').textContent=money(activeSeconds()/60*state.settings.rate)+' за текущий заказ';
+ $('startBtn').disabled=run;$('stopBtn').disabled=!run;$('cancelBtn').hidden=!run;
+}
+const themes693=[['#49327c','#e4d3ff','#ac87fa','🏆'],['#725022','#ffe2a1','#e4b55b','👑'],['#234b91','#c5ddff','#70aaff','🚀'],['#77345f','#ffd0ed','#e88dc9','🍕']];
+const phrases693=['Миссия выполнена!','Золотой день!','Цель взята!','План закрыт!','Всё остальное — бонус.','Диван уже строит маршрут.','Официально время для пиццы.','Сегодня можно выдохнуть.','Финишная черта пройдена!','Доставка успеха завершена.','План в кармане!','Сегодня отличный результат.','Кофе теперь без спешки.','Маршрут к цели завершён.','Ещё один день в копилку.','План покорён!','Уровень пройден!','День удался!','Цель доставлена по адресу.','Время для маленького праздника.','Отличная смена!','Бонусный режим включён.','Финиш с улыбкой.','Сегодня всё по плану.','Плюс один повод улыбнуться.','Цель на месте!','День с кубком!','Работа принесла результат.','Можно включать любимую музыку.','Победа дня!'];
+function confetti693(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const el=document.createElement('div');el.className='confetti693';el.setAttribute('aria-hidden','true');for(let i=0;i<36;i++){const x=document.createElement('i');x.style.cssText=`left:${Math.random()*100}%;background:${['#ffda85','#e6c4ff','#ff9cce','#83c8ff','#9cebc7'][i%5]};--dx:${Math.random()*160-80}px;animation-delay:${Math.random()*.35}s`;el.append(x)}document.body.append(el);setTimeout(()=>el.remove(),2900)}
+function achievement693(d){const today=localDate(),current=dateView===today,goal=state.settings.goal;let a=state.achievements[dateView];const reached=d.total>=goal;const saved=d.total-d.running/60*state.settings.rate;if(current&&reached&&!a&&!state.active&&saved>=goal){const prev=Object.keys(state.achievements).filter(k=>k<today).sort().pop(),last=state.achievements[prev];const choices=[0,1,2,3].filter(i=>i!==last?.theme);a={theme:choices[Math.floor(Math.random()*choices.length)],phrase:Math.floor(Math.random()*30),goal};state.achievements[today]=a;save();confetti693()}const show=!!a&&reached;const box=$('celebrate693');box.hidden=!show;$('remaining693').hidden=show;$('active693').textContent=minsAndSec(d.sec);if(show){const t=themes693[a.theme];box.style.setProperty('--celebrate-bg',t[0]);box.style.setProperty('--celebrate-fg',t[1]);box.style.setProperty('--celebrate-border',t[2]);box.innerHTML=`<b>${t[3]} ${phrases693[a.phrase]}</b><small>Цель ${money(goal)} достигнута · по прогнозу</small>`}}
+function updateSummary(){
+ const d=daily(),gap=Math.max(0,state.settings.goal-d.total),pct=clamp(d.total/state.settings.goal*100,0,100);
+ $('totalValue').textContent=money(d.total);$('goalStatus').textContent=gap>0?'До цели '+money(gap):'Цель достигнута · запас '+money(d.total-state.settings.goal);
+ $('goalPercent').textContent=Math.floor(d.total/state.settings.goal*100)+'%';$('progressBar').style.width=pct+'%';$('progressTrack').setAttribute('aria-valuenow',String(Math.round(pct)));
+ $('activeTime').textContent=minsAndSec(d.sec);$('tipsTotal').textContent=money(d.tips);$('timeMoney').textContent=money(d.base+d.tips);$('remaining').textContent=money(gap);
+ const need=state.settings.rate>0?Math.ceil(gap/state.settings.rate*60):0;
+ $('moreTime').textContent=need?minsAndSec(need):'Цель достигнута';$('timeBar67').style.width=pct+'%';$('timeTrack67').setAttribute('aria-valuenow',String(Math.round(pct)));
+ achievement693(d);
+ $('baseTotal').textContent=d.items.some(o=>o.base!==null)?money(d.base):'—';
+ $('adjTotal').textContent=(d.adj>0?'+':'')+money(d.adj);
+ $('dayRows').innerHTML=d.rows.filter(row=>row.delta!==0).map(row=>line6(row.name+' · прогноз',signed6(row.delta))).join('')+postingLines74(dateView,dateView);
+ $('adjustmentNote').textContent=`Учтено заказов: ${d.knownCount} из ${d.items.length}. `+(d.knownCount<d.items.length?'Заполни недостающий Base Pay. ': '')+(d.running?'Таймер входит только в прогноз. ':'')+'Начисления учтены по своей дате; прогнозы по заказам исключаются после начисления.';
+ $('orderCount').textContent=`${d.items.length} ${d.items.length===1?'заказ':d.items.length>=2&&d.items.length<=4?'заказа':'заказов'}`;
+ $('dayLabel').textContent=(dateView===localDate()?'Сегодня · ':'')+ruDate(dateView);
+ $('nextDay').disabled=dateView>=localDate();
+ $('heroDate6').innerHTML=fullDate62(dateView);
+ $('forecastLabel').textContent=dateView===localDate()?'Прогноз заработка за сегодня':'Заработок за выбранный день';
+ document.querySelectorAll('[data-goal]').forEach(b=>{const sel=Number(b.dataset.goal)===state.settings.goal;b.classList.toggle('selected',sel);b.setAttribute('aria-pressed',String(sel))});
+ const custom=![250,280].includes(state.settings.goal),cb=$('customGoalBtn');cb.classList.toggle('selected',custom);cb.setAttribute('aria-pressed',String(custom));cb.textContent=custom?'$'+state.settings.goal+' ✎':'Своя ✎';
+ const online=time7(dateView)/60000;$('utilization').textContent=online>0?Math.round(d.sec/60/online*100)+'%':'—';
+ $('realHourly').textContent=online>0?money((d.total-d.actual-d.bonus)/online*60)+'/ч':'—';
+}
+function updateOrders(){
+ const container=$('ordersList'),items=selectedOrders().slice().sort((a,b)=>b.startMs-a.startMs);container.replaceChildren();
+ if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Пока заказов нет. Нажми START, когда примешь заказ.';container.appendChild(e);return}
+ items.forEach((order,i)=>{
+  const idx=selectedOrders().length-i;
+  const b=document.createElement('button');b.type='button';b.className='order';b.dataset.id=order.id;
+  const d=document.createElement('div');d.className='orderIndex';d.textContent='#'+idx;
+  const text=document.createElement('div');text.className='orderDesc';const strong=document.createElement('b');strong.textContent=order.manual?'Добавлен вручную':`${timeOf(order.startMs)} – ${timeOf(order.endMs)}`;const small=document.createElement('small');small.textContent=clock(order.durationSec)+' · чаевые '+money(order.tips);text.append(strong,small);
+  const moneyEl=document.createElement('div');moneyEl.className='orderMoney';const actual=document.createElement('div');actual.className='payActual';const al=document.createElement('small');al.textContent='Оплата заказа';const av=document.createElement('b');av.textContent=order.base===null?'—':money(order.base+order.tips);actual.append(al,av);const estimate=document.createElement('div');estimate.className='payEstimate';const el=document.createElement('small');el.textContent='Итого*';const big=document.createElement('b');big.textContent=money(Math.max(order.base??0,floor6(order))+order.tips);estimate.append(el,big);const sm=document.createElement('small');sm.className='editHint';sm.textContent='Изменить ›';const adjustment=document.createElement('div');adjustment.className='payAdjustment';const jl=document.createElement('small');jl.textContent='Разница*';const jv=document.createElement('b');const delta=floor6(order)-order.base;const rounded=Math.round((delta+Number.EPSILON)*100)/100;jv.textContent=order.base===null?'—':(rounded<0?'−':rounded>0?'+':'')+money(Math.abs(rounded));adjustment.append(jl,jv);moneyEl.append(actual,adjustment,estimate,sm);b.append(d,text);if(order.platform){const icon=document.createElement("span");icon.innerHTML=brand6(order.platform);b.append(icon)}if(order.miles!=null){const mi=document.createElement("small");mi.textContent=order.miles+" mi";text.append(mi)}b.append(moneyEl);b.addEventListener('click',()=>editOrder(order.id));container.appendChild(b);
+ });
+}
+let histMonth=null,histDay=null,histMode='week';
+const rest692=[['😎','Сегодня я клиент','Пусть сегодня доставляют другие.'],['🛋️','Диван принял заказ','Доставка до дивана завершена.'],['🔋','Режим подзарядки','Время восстановить силы.'],['🍕','Сегодня чаевые оставляю я','Время побаловать себя.'],['🏝️','Мини-отпуск','Работа подождёт.'],['🍔','Маршрут до холодильника','Единственная доставка на сегодня.'],['☕','Кофе без спешки','Сегодня без таймеров.'],['🚗','Машина тоже отдыхает','Никаких лишних миль.'],['🎬','Кино вместо заказов','Сегодня главный маршрут — к экрану.'],['🎮','Другой уровень','Сегодня играем без доставки.'],['🛏️','Заказ на сон','Принят без очереди.'],['🌴','Режим отпуска','Хотя бы на день.'],['🍿','Попкорн и покой','Никакой спешки.'],['🎧','Свободный маршрут','Музыка вместо уведомлений.'],['🧘','Пауза в пути','Время для себя.'],['🥞','Завтрак без дедлайна','Можно не торопиться.'],['🐢','Режим черепашки','Сегодня скорость не важна.'],['📚','Заказ на спокойствие','Время открыть книгу.'],['🌊','На волне отдыха','Без гонки за заказами.'],['🍦','Сладкая пауза','Сегодня доставка удовольствия.'],['🧸','Мягкая посадка','Диван уже ждёт.'],['🎵','Без сигнала заказа','Сегодня свой плейлист.'],['🌳','Прогулка без маршрута','Куда хочется.'],['🥤','Перерыв на вкусное','Без ожидания у ресторана.'],['🧩','Свободное время','Собираем день по кусочкам.'],['🌅','День для себя','Никуда не спешим.'],['🍜','Обед без доставки','Сегодня столик для себя.'],['🛌','Пять минут ещё','Будильник может подождать.'],['🎉','Пауза по плану','Отдых тоже важен.'],['🦥','Режим ленивца','Сегодня можно медленно.']];
+function updateHistory(){
+ if(tab6!=='history')return;
+ const today=localDate();histDay=histDay||today;histMonth=histMonth||histDay.slice(0,7)+'-01';
+ const mon=d=>changeDate(d,-((dateFromKey(d).getDay()+6)%7)), first=mon(histMonth), month=dateFromKey(histMonth), end=localDate(new Date(month.getFullYear(),month.getMonth()+1,0,12)), selectedMon=mon(histDay);
+ const alloc=allocations6(), by=new Map();for(const o of state.orders){if(!by.has(o.date))by.set(o.date,[]);by.get(o.date).push(o)}
+ const items=d=>by.get(d)||[], work=d=>time7(d)>0||items(d).length>0||state.active?.date===d||Number(state.onlineByDate[d]||0)>0, sum=os=>usd(os.reduce((n,o)=>n+amount7(o,alloc),0)), income=d=>postings74(d,d).length>0||bonuses74(d,d).length>0, totalDay=d=>usd(sum(items(d))+actual74(d,d)+bonus74(d,d)), rangeTotal=ds=>usd(ds.reduce((n,d)=>n+totalDay(d),0)), days=d=>Array.from({length:7},(_,i)=>changeDate(d,i)), earliest=[...by.keys(),...postingDays74(),...state.shifts.map(s=>localDate(new Date(s.start))),...(state.active?[state.active.date]:[]),...Object.keys(state.onlineByDate).filter(d=>Number(state.onlineByDate[d])>0)].sort()[0]||today, rest=d=>d<today&&d>=earliest&&!work(d), phrase=d=>rest692[Math.floor(Date.parse(d+'T00:00:00Z')/86400000)%rest692.length<0?0:Math.floor(Date.parse(d+'T00:00:00Z')/86400000)%rest692.length];
+ let html=`<div class="line6"><button class="navBtn" data-hshift="-1">‹</button><b>${month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</b><button class="navBtn" data-hshift="1" ${histMonth>=today.slice(0,7)+'-01'?'disabled':''}>›</button></div><div class="cal692">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<small>'+x+'</small>').join('')}</div>`;
+ for(let w=first;w<=end;w=changeDate(w,7)){const ds=days(w);html+=`<div class="week692 ${w===selectedMon?'chosen692':''}"><div class="cal692">${ds.map(d=>`<button data-hday="${d}" ${d>today?'disabled':''} class="day692 ${work(d)?'work692':income(d)?'income74':rest(d)?'rest692':''} ${d===histDay&&histMode==='day'?'pick692':''} ${d.slice(0,7)!==histMonth.slice(0,7)?'outside692':''}"><div>${Number(d.slice(-2))}</div>${work(d)||income(d)?cell7(d,sum(items(d))):rest(d)?'<span>'+phrase(d)[0]+'</span>':'<span>—</span>'}</button>`).join('')}</div><button class="weekSum692" data-hweek="${w}"><span>${ruDate(w)} — ${ruDate(ds[6])}</span><b>${money(rangeTotal(ds))}</b></button></div>`}
+ const ds=histMode==='week'?days(selectedMon):[histDay], os=ds.flatMap(items);html+=`<p class="fieldNote">Доход в целых $ · <span style="color:#94d6ff">часы и минуты</span> · <span style="color:#8cf3bf">$/ч</span> · <span class="adjColor74">Adj — начисление</span> · Нажми день для точной суммы</p><div class="rowSplit"><button class="softButton" data-hmode="day">За день</button><button class="softButton" data-hmode="week">За неделю</button><button class="softButton" data-htoday>Сегодня</button></div><div class="panel6"><b>${ruDate(ds[0])}${ds.length>1?' — '+ruDate(ds[6]):''}</b><div class="green6">${ds.length===1?'За день с Adjustment':'Заработок с Adjustment'}<b>${money(rangeTotal(ds))}</b><small>Заказы + расчётные и фактические доплаты · до расходов и налогов</small></div>${ds.length===1?dayLines(os,ds[0]):postingLines74(ds[0],ds.at(-1))}${line6('Заказов',os.length)}${line6('Активное время',minsAndSec(os.reduce((n,o)=>n+o.durationSec,0)))}${line6('Рабочих дней',ds.filter(work).length)}${line6('Выходных по записям',ds.filter(rest).length)}</div>`;
+ if(histMode==='week')html+=ds.filter(d=>d<=today).map(d=>`<button class="weekSum692" data-hday="${d}"><span>${ruDate(d)} ${rest(d)&&!income(d)?phrase(d)[0]+' '+phrase(d)[1]:''}</span><b>${work(d)||income(d)?money(totalDay(d)):'›'}</b></button>`).join('');
+ else if(rest(histDay)&&!income(histDay)){const f=phrase(histDay);html+=`<div class="restBanner692"><b>${f[0]} ${f[1]}</b><p>${f[2]}</p></div>`}
+ $('historyDays').innerHTML=html+history7(ds,os,sum(os));dateView=histDay;updateOrders();$('ordersCard').hidden=histMode!=='day';
+}
+$('historyDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.hshift){const x=dateFromKey(histMonth);histMonth=localDate(new Date(x.getFullYear(),x.getMonth()+Number(d.hshift),1,12))}if(d.hday){histDay=d.hday;histMode='day';histMonth=histDay.slice(0,7)+'-01'}if(d.hweek){histDay=d.hweek;histMode='week'}if(d.hmode)histMode=d.hmode;if('htoday'in d){histDay=localDate();histMonth=histDay.slice(0,7)+'-01';histMode='week'}updateHistory()};
+function updateOnlineControls(){const total=Number(state.onlineByDate[dateView]||0);$('onlineHours').value=Math.floor(total/60);$('onlineMinutes').value=total%60}
+function refreshFull(updateOnline=false){updateClock();updateSummary();updateOrders();updateHistory();if(updateOnline)updateOnlineControls();render6()}
+let lastDay=localDate();
+function tick(){if(tab6==='timer'&&current())paintShift();if(tab6==='history'&&current()&&!state.active&&Math.floor(Date.now()/15000)!==Math.floor((Date.now()-1000)/15000))updateHistory();if(lastDay!==localDate()){if(dateView===lastDay)dateView=localDate();lastDay=localDate();refreshFull(true)}else{updateClock();if(state.active){updateSummary();if(Math.floor(Date.now()/15000)!==Math.floor((Date.now()-1000)/15000))updateHistory()}}}
+function start(){if(state.active)return;if(paused(current()))pause7();state.active={startMs:secNow(),date:localDate()};dateView=state.active.date;save();buzz();refreshFull(true);toast('Заказ начат')}
+function stop(){if(!state.active)return;const ended=secNow(),start=state.active;const order={id:String(ended)+'-'+Math.random().toString(36).slice(2,7),date:start.date,startMs:start.startMs,endMs:ended,durationSec:Math.max(0,Math.round((ended-start.startMs)/1000)),tips:0,base:null,manual:false};state.orders.push(order);state.active=null;dateView=order.date;save();buzz();refreshFull(true);editOrder(order.id,true)}
+function cancelTimer(){if(!state.active)return;if(!confirm('Отменить текущий таймер? Время этого заказа не будет записано.'))return;state.active=null;save();refreshFull();toast('Таймер отменён')}
+function editOrder(id,justStopped=false){const order=state.orders.find(o=>o.id===id);if(!order)return;editingId=id;
+ $('sheetTitle').textContent=justStopped?'Заказ завершён':'Изменить заказ';$('sheetSubtitle').textContent=justStopped?'Время уже сохранено. При необходимости исправь его и добавь чаевые.':'Измени время, чаевые или Base Pay и нажми «Сохранить».';
+ $('editHours').value=Math.floor(order.durationSec/3600);$('editMinutes').value=Math.floor(order.durationSec%3600/60);$('editSeconds').value=order.durationSec%60;
+ selected6=order.platform||'';drawPlatforms6();$('miles6').value=order.miles??'';$('start6').value=dt6(order.startMs).slice(11);$('end6').value=dt6(order.endMs).slice(11);$('editTips').value=justStopped||order.tips===0?'':order.tips.toFixed(2);$('editBase').value=order.base===null?'':order.base.toFixed(2);updateEditEstimate();
+ $('editModal').classList.add('open');document.body.classList.add('modalOpen');
+}
+function closeModal(){$('editModal').classList.remove('open');document.body.classList.remove('modalOpen');editingId=null}
+function editedSeconds(){const h=clamp($('editHours').value,0,48),m=clamp($('editMinutes').value,0,59),s=clamp($('editSeconds').value,0,59);return Math.round(h*3600+m*60+s)}
+function updateEditEstimate(){const o=state.orders.find(x=>x.id===editingId),mi=$('miles6').value,detail=mi!=='';const r=o&&o.miles!=null===detail&&o.rateUsed!=null?o.rateUsed:detail?state.timeRate:state.settings.rate;const mr=o?.mileRateUsed??state.mileRate;const f=editedSeconds()/60*r+(detail?Number(mi)*mr:0),b=$('editBase').value,t=Number($('editTips').value)||0;$('mode6').textContent=detail?'Время × $'+r+' + мили × $'+mr:'Стандартный расчёт · $'+r+'/мин';$('editPaid6').textContent=b===''?'—':money(Number(b)+t);$('editAdj6').textContent=b===''?'—':signed6(f-Number(b));$('editEstimate').textContent=money(Math.max(Number(b)||0,f)+t)}
+function saveOrder(e){e.preventDefault();const o=state.orders.find(x=>x.id===editingId);if(!o)return;const h=Number($('editHours').value),m=Number($('editMinutes').value),s=Number($('editSeconds').value),tip=Number($('editTips').value),baseText=$('editBase').value.trim(),base=baseText===''?null:Number(baseText);
+ if(![h,m,s,tip].every(Number.isFinite)||h<0||h>48||m<0||m>59||s<0||s>59||tip<0||tip>100000||base!==null&&(!Number.isFinite(base)||base<0||base>100000)){alert('Проверь время и суммы. Минуты и секунды должны быть от 0 до 59.');return}
+ const miles=$('miles6').value===''?null:Number($('miles6').value);if(miles!==null&&(!Number.isFinite(miles)||miles<0))return alert('Проверь пробег');if(!selected6&&!confirm('Сохранить без платформы?'))return;const [a,z]=editedTimes61(o);if(!Number.isFinite(a)||!Number.isFinite(z)||z<a)return alert('Проверь начало и конец');if(o.rateUsed==null||(o.miles==null)!==(miles==null)){o.rateUsed=miles==null?state.settings.rate:state.timeRate;o.mileRateUsed=state.mileRate}o.miles=miles;o.platform=selected6;o.startMs=a;o.endMs=z;o.date=localDate(new Date(a));dateView=o.date;
+ o.durationSec=Math.round(h*3600+m*60+s);o.tips=Math.round(tip*100)/100;o.base=base===null?null:Math.round(base*100)/100;
+ save();closeModal();refreshFull();toast('Заказ сохранён')}
+function addManual(){const now=Date.now();const order={id:'manual-'+now+'-'+Math.random().toString(36).slice(2,7),date:dateView,startMs:dateFromKey(dateView).getTime(),endMs:dateFromKey(dateView).getTime(),durationSec:0,tips:0,base:null,manual:true};state.orders.push(order);save();refreshFull();editOrder(order.id);$('sheetTitle').textContent='Добавить заказ вручную'}
+function eraseOrder(){const o=state.orders.find(x=>x.id===editingId);if(!o)return;if(!confirm('Удалить этот заказ без возможности отмены?'))return;state.orders=state.orders.filter(x=>x.id!==editingId);save();closeModal();refreshFull();toast('Заказ удалён')}
+function exportData(){const payload={type:'prop22-tracker-backup',version:2,exportedAt:new Date().toISOString(),data:state};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='prop22-backup-'+localDate()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Резервная копия подготовлена')}
+async function importData(input){const file=input.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.type!=='prop22-tracker-backup'||data.version!==2||!data.data||!Array.isArray(data.data.orders))throw new Error('Неверный формат файла');if(!confirm('Заменить текущие заказы и настройки данными из резервной копии? Сначала сохрани текущую копию, если она нужна.'))return;const restored=normalize(data.data);if(restored.orders.length!==data.data.orders.length||restored.shifts.length!==(data.data.shifts||[]).length)throw Error('Часть записей не распознана');if(new Set(restored.orders.map(o=>o.id)).size!==restored.orders.length)throw Error('Повторяющиеся номера заказов');const old=state;state=restored;dateView=localDate();save();if(!storageWorks){state=old;throw Error('Не хватает места')}$('rate').value=state.settings.rate;config6.querySelectorAll('[data-anchor6]').forEach(t=>t.value=state.calendars[t.dataset.anchor6]?.anchor||P6[t.dataset.anchor6][2]);config6.querySelectorAll('[data-delay6]').forEach(t=>t.value=state.calendars[t.dataset.delay6]?.delay??P6[t.dataset.delay6][4]);config6.querySelectorAll('[data-setting6]').forEach(t=>t.value=state[t.dataset.setting6]);refreshFull(true);toast('Восстановлено заказов: '+state.orders.length)}catch(e){alert('Не получилось прочитать резервную копию. '+e.message)}finally{input.value=''}}
+function eraseAll(){if(!confirm('Удалить все заказы, историю и активный таймер?'))return;if(!confirm('Это окончательное удаление. Ты сохранил резервную копию?'))return;state=emptyState();dateView=localDate();save();try{sessionStorage.removeItem(undoKey72)}catch{}refreshFull(true);toast('Все данные удалены')}
+const P6={dd:['DoorDash','#ff5145','2026-11-23',7,0],gh:['Grubhub','#ff9255','2026-11-23',7,0],spark:['Spark Driver','#83c8ff','2026-10-26',14,8],uber:['Uber Eats','#eeeeee','2026-10-26',14,3],veho:['Veho','#f5f5ed','2026-11-02',14,7],flex:['Amazon Flex','#ffb84d','2026-11-23',14,0]};
+let selected6='',tab6='timer',earnMode6='week',offset6=0,customFrom6=localDate(),customTo6=localDate();
+const signed6=n=>(n<0?'−':'+')+money(Math.abs(n));
+function floor6(o){return o.durationSec/60*(o.rateUsed??(o.miles!=null?state.timeRate:state.settings.rate))+(o.miles!=null?o.miles*(o.mileRateUsed??state.mileRate):0)}
+function dt6(ms){const d=new Date(ms);return localDate(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+function editedTimes61(o){const av=$('start6').value,bv=$('end6').value;if(!av||!bv)return [NaN,NaN];const a=new Date(localDate(new Date(o.startMs))+'T'+av).getTime();let b=new Date(localDate(new Date(o.endMs))+'T'+bv).getTime();if(b<a){const d=new Date(b);d.setDate(d.getDate()+1);b=d.getTime()}return [a,b]}
+function brand6(k){const shapes={flex:'<text x="32" y="25" font-size="11" text-anchor="middle" fill="white">amazon</text><text x="32" y="43" font-size="22" font-weight="bold" text-anchor="middle" fill="white">flex</text><path d="M15 49 Q32 59 49 48" stroke="#ff9900" stroke-width="3" fill="none"/>',dd:'<path d="M8 22 H40 C58 22 58 44 41 44 H32 L25 35 H41 C47 35 47 29 41 29 H15 Z" fill="white"/>',gh:'<text x="32" y="39" font-size="19" font-weight="bold" text-anchor="middle" fill="white">GH</text>',spark:[0,60,120,180,240,300].map(a=>`<rect x="29" y="9" width="6" height="17" rx="3" fill="white" transform="rotate(${a} 32 32)"/>`).join(''),uber:'<text x="32" y="29" font-size="18" text-anchor="middle" fill="white">Uber</text><path d="M18 42 H46 M36 33 L46 42 L36 51" stroke="white" fill="none" stroke-width="3"/>',veho:'<circle cx="32" cy="17" r="8" fill="#21211f"/><path d="M12 49 V40 A20 20 0 0 1 52 40 V49 Z" fill="#21211f"/><circle cx="32" cy="43" r="12" stroke="#f5f5ed" stroke-width="4" fill="none"/><path d="M21 40 H43 M32 40 V54" stroke="#f5f5ed" stroke-width="4"/>'};return `<span class="brand6"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="${{dd:'#ff3008',gh:'#f4511e',spark:'#0071ce',uber:'#080808',veho:'#f5f5ed',flex:'#232f3e'}[k]}"/>${shapes[k]||''}</svg></span>`}
+function drawPlatforms6(){$('platform6').innerHTML=['spark','dd','gh','uber','veho','flex'].map(k=>`<button type="button" data-p6="${k}" class="${selected6===k?'on':''}">${brand6(k)}<br>${P6[k][0]}<br>${selected6===k?'✓':'○'}</button>`).join('');$('platform6').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected6=b.dataset.p6;drawPlatforms6()})}
+function diff6(a,b){return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000)}
+function period6(k,date,ms){const p=P6[k],c=state.calendars[k]||{},anchor=c.anchor||p[2],n=p[3];if(k==='uber'&&ms&&new Date(ms).getHours()<4)date=changeDate(date,-1);const start=changeDate(anchor,Math.floor(diff6(date,anchor)/n)*n);return {start,end:changeDate(start,n),pay:changeDate(start,n+(c.delay??p[4]))}}
+function groups6(){const g={};for(const o of state.orders){if(!P6[o.platform])continue;const p=period6(o.platform,o.date,o.startMs),key=o.platform+'|'+p.start;(g[key]??={...p,k:o.platform,orders:[]}).orders.push(o)}return g}
+function stats6(os){return {base:os.reduce((a,o)=>a+(o.base??0),0),tips:os.reduce((a,o)=>a+o.tips,0),sec:os.reduce((a,o)=>a+o.durationSec,0),mi:os.reduce((a,o)=>a+(o.miles??0),0),missing:os.filter(o=>o.base==null).length,delta:os.reduce((a,o)=>a+(o.base==null?0:floor6(o)-o.base),0)}}
+function payout6(g){return Math.max(0,stats6(g.orders).delta)}
+function allocations6(){const a=new Map();for(const [key,g] of Object.entries(groups6())){const paid=state.payments[key],total=paid?(postingDate74(paid)?0:Math.max(0,paid.amount)):payout6(g),weights=g.orders.map(o=>o.base==null?0:Math.max(0,floor6(o)-o.base));let sum=weights.reduce((x,y)=>x+y,0);if(!sum){g.orders.forEach((o,i)=>weights[i]=o.durationSec||1);sum=weights.reduce((x,y)=>x+y,0)}let cents=Math.round(total*100),left=cents;g.orders.forEach((o,i)=>{const v=i===g.orders.length-1?left:Math.min(left,Math.round(cents*weights[i]/sum));left-=v;a.set(o.id,v/100)})}return a}
+// Actual earnings are credited once, on posted date (receipt date only if posting date is unknown).
+function postingDate74(p){return p?.posted||p?.date||''}
+function postings74(a,b,platform=null){
+ return Object.entries(state.payments).flatMap(([key,p])=>{
+ const [k,period]=key.split('|'),d=postingDate74(p);
+ if(!d||d<a||d>b||(platform&&platform!==k))return [];
+ return [{key,k,period,d,amount:p.amount,parts:p.parts||[p.amount],posted:p.posted||'',received:p.date||''}];
+ }).sort((x,y)=>x.d.localeCompare(y.d)||x.key.localeCompare(y.key))
+}
+function bonuses74(a,b,platform=null){
+ return Object.entries(state.bonuses).flatMap(([key,v])=>{const [k,d,ref]=key.split('|');return d>=a&&d<=b&&(!platform||k===platform)?[{key,k,d,ref,amount:v.amount}]:[]}).sort((x,y)=>x.d.localeCompare(y.d))
+}
+function actual74(a,b,k=null){return usd(postings74(a,b,k).reduce((n,p)=>n+p.amount,0))}
+function bonus74(a,b,k=null){return usd(bonuses74(a,b,k).reduce((n,p)=>n+p.amount,0))}
+function postingDays74(){return [...new Set([...Object.values(state.payments).map(postingDate74).filter(Boolean),...Object.keys(state.bonuses).map(k=>k.split('|')[1])])]}
+function postingLines74(a,b){
+ return postings74(a,b).map(p=>'<div class="posted74">'+line6('Adjustment · '+P6[p.k][0],signed6(p.amount))+'<small>Начислено '+(p.posted||'дата неизвестна')+' · период '+p.period+' — '+changeDate(p.period,P6[p.k][3]-1)+'</small>'+(p.parts.length>1?'<small>Части: '+p.parts.map(signed6).join(' / ')+'</small>':'')+'<small>'+(p.received?'Получено '+p.received:'Получение не подтверждено')+'</small></div>').join('')+
+ bonuses74(a,b).map(p=>'<div class="bonus74">'+line6('Доплата за блок · '+P6[p.k][0],signed6(p.amount))+'<small>Начисление '+p.d+' · заказ '+p.ref.replace('T',' ')+'</small></div>').join('')
+}
+const dateLabel6=d=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(dateFromKey(d));const weekday6=d=>new Intl.DateTimeFormat('ru-RU',{weekday:'long'}).format(dateFromKey(d));
+function range6(g){return dateLabel6(g.start)+' — '+dateLabel6(changeDate(g.end,-1))+(g.k==='uber'?' · граница 04:00':'')}
+function line6(a,b){return `<div class="detail"><span>${a}</span><strong>${b}</strong></div>`}
+function receive69(g){const d=state.calendars[g.k]?.receiveDelay??({dd:0,gh:0,uber:0,spark:0,veho:2}[g.k]);return d==null?null:changeDate(g.pay,d)}
+function dates69(g){const r=receive69(g),fmt=d=>dateLabel6(d)+' · '+weekday6(d);return `<div class="date69"><small>${r===g.pay?'Ожидаемое начисление и получение':'Ожидаемая дата начисления'}</small><b>${fmt(g.pay)}</b>${r!==g.pay?`<small>Ожидаемое поступление денег</small><b style="color:#a4f5d1">${r?fmt(r):'Дата не подтверждена'}</b>`:''}</div>`}
+function range69(g){return g.k==='uber'?dateLabel6(g.start)+' 04:00 — '+dateLabel6(g.end)+' 04:00':g.k==='veho'?dateLabel6(g.start)+' — '+dateLabel6(g.end)+' (граница периода)':range6(g)}
+function renderAdjust6(){const gs=groups6(),today=localDate();for(const key of Object.keys(state.payments)){const [k,start]=key.split('|');if(P6[k]&&/^\d{4}-\d{2}-\d{2}$/.test(start)&&!gs[key]){const p=P6[k],c=state.calendars[k]||{};gs[key]={k,start,end:changeDate(start,p[3]),pay:changeDate(start,p[3]+(c.delay??p[4])),orders:[]}}} $('adjust6').innerHTML=`<button class="softButton full7" data-chat72>Внести изменения из чата</button><h2>Adjustment <button type="button" class="help67" data-help67="law">?</button></h2><p class="fieldNote">Расчётные периоды и даты выплат</p>`+Object.entries(P6).map(([k,p])=>{const cur=period6(k,today,Date.now()),key=k+'|'+cur.start,g=gs[key]||{...cur,k,orders:[]};const others=Object.entries(gs).filter(([id,x])=>x.k===k&&id!==key).sort((a,b)=>b[1].start.localeCompare(a[1].start));const waiting=others.filter(([id,x])=>!state.payments[id]?.date&&(state.payments[id]||payout6(x)>0));const history=others.filter(([id,x])=>state.payments[id]?.date);const zero=others.filter(([id,x])=>!state.payments[id]&&payout6(x)<=0);return `<div class="panel6 platform69"><details data-open6="${k}"><summary><div class="line6">${brand6(k)}<div style="flex:1"><b>${p[0]}</b><br><small>Расчёт каждые ${p[3]} дней</small></div>⌄</div><div class="line6"><small>Ожидаемая доплата</small><span class="pay6">${money(state.payments[key]?.amount??payout6(g))}</span></div><small>Текущий период работы</small><div>${range69(g)}</div>${dates69(g)}</summary>${periodCard6(key,g,true)}${history.length?`<details><summary>История выплат (${history.length})</summary>${history.map(([id,x])=>periodCard6(id,x,false)).join('')}</details>`:''}${zero.length?`<details><summary>Другие завершённые периоды (${zero.length})</summary>${zero.map(([id,x])=>periodCard6(id,x,false)).join('')}</details>`:''}</details>${waiting.map(([id,x])=>`<details class="waiting69" data-open6="${id}"><summary><div class="line6"><b>${state.payments[id]?'Начислено, ждём деньги':'Ждём доплату'}</b><strong>${money(state.payments[id]?.amount??payout6(x))}</strong></div><small>За завершённый период работы</small><div>${range69(x)}</div>${dates69(x)}</summary>${periodCard6(id,x,false)}</details>`).join('')}</div>`}).join('')+'<p class="fieldNote">Будущие даты — прогноз. Spark: начисление и получение в один день по текущему прогнозу. Veho: поступление через 2 дня по текущему прогнозу; граница периода пока принята в полночь. Amazon Flex: даты предварительные. Старые заказы без платформы не входят в Adjustment.</p>'+bonusPanel74()}
+function bonusPanel74(){
+ return '<div class="panel6"><h3>Компенсации за блоки</h3><p class="fieldNote">Отдельно от Prop 22. Сумма учитывается в заработке на дату начисления.</p>'+bonuses74('0000-01-01','9999-12-31').map(p=>'<div class="bonus74">'+line6(p.d+' · '+P6[p.k][0],signed6(p.amount))+'<small>Заказ '+p.ref.replace('T',' ')+'</small><button class="softButton" data-bonus74="'+p.key+'">Изменить сумму</button></div>').join('')+'<button class="softButton full7" data-bonus74="new">Добавить компенсацию блока</button></div>'
+}
+function editBonus74(key){
+ try{
+ let p,d,ref;
+ if(key==='new'){
+ const platform=prompt('Сервис: flex, spark, dd, gh, uber, veho','flex');if(platform===null)return;p=platform72(platform);
+ const date=prompt('Дата начисления (ГГГГ-ММ-ДД)',localDate());if(date===null)return;d=date72(date);need72(d<=localDate(),'Дата ещё не наступила');
+ ref=prompt('Дата и время исходного заказа (ГГГГ-ММ-ДДTЧЧ:ММ)',d+'T');if(ref===null)return;
+ need72(/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(ref),'Проверь дату и время');time72(ref.slice(0,10),ref);
+ key=p+'|'+d+'|'+ref;
+ if(state.bonuses[key]&&!confirm('Такая компенсация уже есть. Изменить сумму?'))return
+ }
+ const v=prompt('Сумма компенсации, $ (0 — удалить)',state.bonuses[key]?.amount??'');if(v===null)return;
+ const str=v.trim().replace(',','.');need72(/^-?\d+(\.\d{1,2})?$/.test(str)&&Math.abs(Number(str))<=1000000,'Проверь сумму');
+ if(Number(str)===0)delete state.bonuses[key];else state.bonuses[key]={amount:Number(str)};save();refreshFull()
+ }catch(e){toast(e.message)}
+}
+function periodCard6(key,g,current){const st=stats6(g.orders),paid=state.payments[key];return `<div class="panel6" style="background:#142226"><b style="color:${paid?.date?'#a4f5d1':paid?'#83c8ff':'#c4b0ff'}">${paid?.date?'Выплата получена':paid?'Начислено, ждём деньги':current?'Подробности текущего периода':'Завершённый период'}</b><div>${range69(g)}</div>${line6('Заказов',g.orders.length)}${line6('Активное время',minsAndSec(st.sec))}${line6('Известный пробег',st.mi.toFixed(1)+' mi')}${line6('Base Pay',money(st.base))}${line6('Чаевые',money(st.tips))}${line6('Баланс Adjustment',signed6(st.delta))}${line6('Расчётная доплата',money(payout6(g)))}<details><summary>Adjustment по дням</summary>${[...new Set(g.orders.map(o=>o.date))].sort().map(d=>line6(ruDate(d),signed6(stats6(g.orders.filter(o=>o.date===d)).delta))).join('')}</details>${st.missing?'<p class="fieldNote">Не заполнен Base Pay: '+st.missing+'</p>':''}${paid?line6('Фактическая доплата',money(paid.amount))+(paid.parts?.length>1?line6('Части',paid.parts.map(money).join(' / ')):'')+line6('Дата начисления',paid.posted||'Не указана')+line6('Дата получения',paid.date||'Пока не получено')+(g.orders.length?line6('Разница',signed6(paid.amount-payout6(g))):''):''}${!current||paid?`<button class="softButton" data-pay6="${key}">${paid?'Изменить выплату':'Внести фактическую доплату'}</button>`:''}<details><summary>Заказы (${g.orders.length})</summary>${g.orders.map(o=>`<div class="detail"><span>${ruDate(o.date)} · ${clock(o.durationSec)}</span><strong>${o.base==null?'—':signed6(floor6(o)-o.base)}</strong></div>`).join('')}</details></div>`}
+function bounds6(){const d=localDate();if(earnMode6==='today'||earnMode6==='yesterday'){const day=changeDate(d,earnMode6==='today'?0:-1);return [day,day]}if(earnMode6==='all')return [[d,...state.orders.map(o=>o.date),...state.shifts.map(s=>localDate(new Date(s.start))),...Object.keys(state.onlineByDate),...postingDays74()].sort()[0],d];const mon=changeDate(d,-(dateFromKey(d).getDay()+6)%7);if(earnMode6==='week'){const a=changeDate(mon,offset6*7);return [a,changeDate(a,6)]}if(earnMode6==='month'){const x=dateFromKey(d);return [localDate(new Date(x.getFullYear(),x.getMonth()+offset6,1,12)),localDate(new Date(x.getFullYear(),x.getMonth()+offset6+1,0,12))]}return [customFrom6,customTo6]}
+function earnLine693(a,b,c){return `<div class="detail ${c}"><span>${a}</span><strong>${b}</strong></div>`}
+function renderEarn6(){
+ const [a,b]=bounds6(),alloc=allocations6(),os=state.orders.filter(o=>o.date>=a&&o.date<=b),st=stats6(os);
+ const forecast=os.reduce((n,o)=>n+extra7(o,alloc),0),actual=actual74(a,b),bonus=bonus74(a,b),ordersTotal=usd(st.base+st.tips+forecast),total=usd(ordersTotal+actual+bonus);
+ const goal=earnMode6==='week'?state.weeklyGoal:state.monthlyGoal, unknown=os.filter(o=>!o.platform||o.base==null);
+ const dates=[...new Set([...os.map(o=>o.date),...postingDays74().filter(d=>d>=a&&d<=b)])].sort();
+ $('earn6').innerHTML=`<h2>Мой заработок</h2><div class="todayDate6">${fullDate62(localDate())}</div><div class="rowSplit">${[['today','Сегодня'],['yesterday','Вчера'],['week','Неделя'],['month','Месяц'],['custom','Период'],['all','Вся история']].map(([k,n])=>`<button class="softButton" data-mode6="${k}" style="${earnMode6===k?'background:#386453':''}">${n}</button>`).join('')}</div>
+ <div class="panel6">${earnMode6==='custom'?`<div class="field"><label>С даты</label><input type="date" id="from6" value="${a}"><label>По дату</label><input type="date" id="to6" value="${b}"></div>`:`<div class="line6"><button class="navBtn" ${['week','month'].includes(earnMode6)?'':'hidden'} data-shift6="-1">‹</button><b>${dateLabel6(a)} — ${dateLabel6(b)}</b><button class="navBtn" ${['week','month'].includes(earnMode6)?'':'hidden'} data-shift6="1">›</button></div>`}</div>
+ <button class="softButton full7 ok7" id="copy7">Копировать отчёт</button><button class="softButton full7" data-chat72>Внести изменения из чата</button>
+ <div class="purple6 blue67">Заработок по заказам<b>${money(st.base+st.tips)}</b><small>Базовая оплата + чаевые${os.some(o=>o.base==null)?' · не все суммы внесены':''}</small></div>
+ <div class="green6">Заработок с Adjustment<b>${money(total)}</b><div class="adjStrip694"><span>Прогноз Adjustment</span><strong>${signed6(forecast)}</strong></div><div class="adjStrip694"><span>Начислено Adjustment</span><strong>${signed6(actual)}</strong></div>${bonus||bonuses74(a,b).length?`<div class="adjStrip694"><span>Компенсации блоков</span><strong style="color:#ffe1a3">${signed6(bonus)}</strong></div>`:''}<small class="earnNote694">До расходов и налогов</small></div>
+ <div class="panel6">${earnLine693('Базовая оплата',money(st.base),'pay693')}${earnLine693('Чаевые',money(st.tips),'pay693')}${earnLine693('Прогноз Adjustment',money(forecast),'adj693')}${earnLine693('Фактический Adjustment',money(actual),'adj693')}${postingLines74(a,b)}${line6('Активное время',minsAndSec(st.sec))}${line6('Заказов',os.length)}${earnLine693('За активный час (по заказам)',st.sec?money(ordersTotal/st.sec*3600):'—','hour694')}${line6('Известный пробег',st.mi.toFixed(1)+' mi')}</div>
+ ${['week','month'].includes(earnMode6)?`<div class="panel6">Цель ${money(goal)}<div class="bar6"><i style="width:${clamp(total/goal*100,0,100)}%"></i></div>${line6('Осталось',money(Math.max(0,goal-total)))}</div>`:''}
+ <h3>По платформам</h3>${Object.entries(P6).map(([k,p])=>{const items=os.filter(o=>o.platform===k),v=stats6(items),f=items.reduce((n,o)=>n+extra7(o,alloc),0),ac=actual74(a,b,k),bo=bonus74(a,b,k);return `<div class="panel6"><div class="line6">${brand6(k)}<b style="color:${p[1]};flex:1">${p[0]}</b><b style="color:#a4f5d1">${money(v.base+v.tips+f+ac+bo)}</b></div>${earnLine693('Оплата заказов',money(v.base+v.tips),'pay693')}<div class="break693">${earnLine693('Базовая оплата',money(v.base),'pay693')}${earnLine693('Чаевые',money(v.tips),'pay693')}</div>${earnLine693('Прогноз Adjustment',money(f),'adj693')}${earnLine693('Начислено Adjustment',money(ac),'adj693')}${bo?line6('Компенсации блоков',money(bo)):''}</div>`}).join('')}
+ ${unknown.length?'<p class="fieldNote">Неполные записи: '+unknown.length+'. Доплата по ним предварительная.</p>':''}<h3>Заработок по дням</h3>${dates.map(d=>{const v=dayForecast(os.filter(o=>o.date===d),d).total;return `<div class="panel6">${line6(ruDate(d),money(v))}${postings74(d,d).length?earnLine693('Начислено Adjustment',signed6(actual74(d,d)),'adj693'):''}${bonuses74(d,d).length?line6('Компенсации блоков',signed6(bonus74(d,d))):''}<div class="bar6"><i style="width:${total>0?clamp(v/total*100,0,100):0}%"></i></div></div>`}).join('')}
+ <p class="fieldNote">Фактическая доплата считается по дате начисления, а при неизвестной дате — по дате получения. Она заменяет прогноз старого периода. Почасовой доход учитывает только заказы и прогноз по ним.</p>`;
+}
+function render6(){if(tab6==="timer")paintShift(true);if(tab6==='adjust'){const open=[...$('adjust6').querySelectorAll('details[data-open6][open]')].map(x=>x.dataset.open6);renderAdjust6();for(const k of open){const e=[...$('adjust6').querySelectorAll('[data-open6]')].find(x=>x.dataset.open6===k);if(e)e.open=true}}if(tab6==='earn')renderEarn6()}
+function switch6(t){tab6=t;if(t==='timer'){dateView=localDate();updateSummary();updateOrders();updateOnlineControls()}if(t==='history'){histDay=histDay||localDate();$('history6').after($('ordersCard'))}document.querySelector("#mainApp > header").hidden=t==='timer';document.querySelectorAll('#mainApp > section').forEach(e=>{e.hidden=t==='timer'?['history6','settings6','adjust6','earn6'].includes(e.id):e.id!==({history:'history6',settings:'settings6',adjust:'adjust6',earn:'earn6'}[t])});document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='settings')$('settingsDetails').open=true;if(t==='history')updateHistory();render6();window.scrollTo(0,0)}
+$('tabs6').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)switch6(b.dataset.tab)};
+$('adjust6').onclick=e=>{const bonus=e.target.closest('[data-bonus74]');if(bonus){editBonus74(bonus.dataset.bonus74);return}const b=e.target.closest('[data-pay6]');if(!b)return;const k=b.dataset.pay6,old=state.payments[k];const v=prompt('Фактическая сумма начисления, $. Если несколько частей за один день, через / (30/20)',old?.parts?.join('/')??old?.amount??'');if(v===null)return;const parts=v.trim().replace(/,/g,'.').split('/').map(x=>x.trim());if(parts.length>100||parts.some(x=>!/^[-+]?\d+(\.\d{1,2})?$/.test(x)||Math.abs(Number(x))>1000000)){toast('Проверь сумму');return}const values=parts.map(Number),amount=usd(values.reduce((a,b)=>a+b,0));if(Math.abs(amount)>1000000){toast('Слишком большая сумма');return}const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;const posted=prompt('Дата начисления (ГГГГ-ММ-ДД). Если неизвестна, оставь пустым.',old?.posted??localDate());if(posted===null)return;if(posted&&!valid(posted)){toast('Неверная дата начисления');return}const d=prompt('Дата получения (ГГГГ-ММ-ДД). Если деньги ещё не получены, оставь пустым.',old?.date??'');if(d===null)return;if((d&&!valid(d))||(d&&posted&&d<posted)||(!d&&!posted)){toast('Проверь даты');return}state.payments[k]={...old,amount,parts:values,posted,date:d};save();refreshFull()};
+$('earn6').onclick=e=>{const m=e.target.closest('[data-mode6]'),sh=e.target.closest('[data-shift6]');if(m){earnMode6=m.dataset.mode6;offset6=0;render6()}if(sh){offset6+=Number(sh.dataset.shift6);render6()}};$('earn6').onchange=e=>{if(!e.target.value)return;if(e.target.id==='from6')customFrom6=e.target.value;if(e.target.id==='to6')customTo6=e.target.value;render6()};
+for(const id of ['start6','end6']){$(id).step='1';$(id).addEventListener('change',()=>{const o=state.orders.find(x=>x.id===editingId);if(!o)return;const [a,b]=editedTimes61(o),s=Math.round((b-a)/1000);if(s>=0&&s<=172800){$('editHours').value=Math.floor(s/3600);$('editMinutes').value=Math.floor(s%3600/60);$('editSeconds').value=s%60;updateEditEstimate()}})}
+const config6=document.createElement('div');config6.innerHTML='<h3>Ставки и цели</h3>'+[['timeRate','Оплата активной минуты, $'],['mileRate','Компенсация мили, $'],['weeklyGoal','Цель недели, $'],['monthlyGoal','Цель месяца, $']].map(([k,n])=>`<div class="field"><label>${n}</label><input type="number" min="0.001" step="any" data-setting6="${k}" value="${state[k]}"></div>`).join('')+'<h3>Календари</h3>'+Object.entries(P6).map(([k,p])=>`<div class="panel6"><b>${p[0]}</b><small> · ${p[3]} дней</small><div class="field"><label>Начало известного периода</label><input type="date" data-anchor6="${k}" value="${state.calendars[k]?.anchor||p[2]}"><label>Дней от границы периода до начисления</label><input type="number" min="0" max="30" data-delay6="${k}" value="${state.calendars[k]?.delay??p[4]}"></div></div>`).join('');$('settingsDetails').append(config6);config6.onchange=e=>{const t=e.target,k=t.dataset.setting6,a=t.dataset.anchor6,d=t.dataset.delay6;if(k&&Number(t.value)>0)state[k]=Number(t.value);if(a&&t.value)(state.calendars[a]??={}).anchor=t.value;if(d&&t.value!==''&&Number(t.value)>=0&&Number(t.value)<=30)(state.calendars[d]??={}).delay=Number(t.value);save();refreshFull()};
+const current=()=>state.shifts.find(s=>s.end===null), paused=s=>s?.breaks?.at(-1)?.[1]===null;
+const secNow=()=>Math.floor(Date.now()/1000)*1000, midnight=d=>new Date(d+'T00:00:00').getTime(), stamp=t=>dt6(t).replace('T',' ');
+const usd=x=>Math.round((x+1e-8)*100)/100;
+const color=v=>v==null?'#bbcaca':v<20?'#ff998e':v<25?'#ffd479':v<30?'#8cf3bf':v<40?'#d3afff':'#84e6ff';
+const praise=v=>v==null?'':v<20?'Ниже $20/ч':v<25?'Неплохо':v<30?'Отличный темп':v<40?'Вот это смена!':'Космос!';
+function extra7(o,a){return o.base==null?usd(floor6(o)):!o.platform?usd(Math.max(0,floor6(o)-o.base)):(a.get(o.id)??0)}
+function amount7(o,a){return usd((o.base??0)+o.tips+extra7(o,a))}
+function windows7(s,now=Date.now()){
+ let p=s.start,arr=[];
+ for(const [x,y] of s.breaks){arr.push([p,x]);p=y??now}
+ arr.push([p,s.end??now]);return arr.filter(([x,y])=>x<y)
+}
+function belongs(o,s){return o.startMs>=s.start&&o.startMs<(s.end??Infinity)&&!s.breaks.some(([x,y])=>o.startMs>=x&&o.startMs<(y??Infinity))}
+function overlap74(o,s,now=Date.now()){
+ const end=o.endMs>o.startMs?o.endMs:o.durationSec!=null?o.startMs+o.durationSec*1000:now;
+ return windows7(s,now).reduce((n,[a,b])=>n+Math.max(0,Math.min(end,b)-Math.max(o.startMs,a)),0)
+}
+function owner74(o,now=Date.now()){
+ const direct=state.shifts.find(s=>belongs(o,s));if(direct)return direct;
+ let best=null,ms=0;for(const s of state.shifts){const overlap=overlap74(o,s,now);if(overlap>ms){best=s;ms=overlap}}return best
+}
+function owned74(o,s,now=Date.now()){
+ return state.shifts.includes(s)?owner74(o,now)===s:belongs(o,s)||overlap74(o,s,now)>0
+}
+function spans7(s,now=Date.now(),lo=0,hi=Infinity){
+ const runs=state.orders.map(o=>[o.startMs,o.endMs>o.startMs?o.endMs:o.startMs+o.durationSec*1000]);
+ if(state.active)runs.push([state.active.startMs,now]);runs.sort((a,b)=>a[0]-b[0]);
+ let ms=0,idle=0,gaps=[];
+ for(const [x,y] of windows7(s,now)){
+   let p=Math.max(x,lo),q=Math.min(y,hi);if(q<=p)continue;ms+=q-p;
+   for(const [a,b] of runs){
+     if(a>=q)break;if(b<=p)continue;
+     if(a>p){idle+=a-p;gaps.push([p,a])}
+     p=Math.max(p,b)
+   }
+   if(q>p){idle+=q-p;gaps.push([p,q])}
+ }
+ return {ms,idle,active:ms-idle,gaps}
+}
+function stats7(s,a=allocations6(),now=Date.now()){
+ const t=spans7(s,now),os=state.orders.filter(o=>owned74(o,s,now)),st=stats6(os);
+ const live=state.active&&owned74(state.active,s,now)?Math.max(0,Math.floor((Math.min(now,s.end??now)-Math.max(s.start,state.active.startMs))/1000))*state.settings.rate/60:0;
+ const total=usd(os.reduce((v,o)=>v+amount7(o,a),0)+live);
+ return {...t,os,st,total,live,rate:t.ms?usd(total*3600000/t.ms):null,br:Math.max(0,(s.end??now)-s.start-t.ms)}
+}
+function time7(d){
+ const lo=midnight(d),hi=midnight(changeDate(d,1)),now=Date.now();let ms=0,found=false;
+ for(const s of state.shifts)if(s.start<hi&&(s.end??now)>lo){
+  found=true;for(const [a,b] of windows7(s,now))ms+=Math.max(0,Math.min(hi,b)-Math.max(lo,a))
+ }
+ return found?ms:(state.onlineByDate[d]||0)*60000
+}
+function cell7(d,v){
+ const ms=time7(d),r=ms?usd(usd(v)*3600000/ms):null,adj=actual74(d,d),bonus=bonus74(d,d),total=usd(v+adj+bonus),has=postings74(d,d).length>0,hasBonus=bonuses74(d,d).length>0;
+ return '<span>'+((total>=state.settings.goal)?'🏆':'')+'</span><b>$'+Math.round(total)+'</b>'+(has?'<small class="calAdj74">Adj '+signed6(adj).replace(/\.00$/,'')+'</small>':'')+(hasBonus?'<small class="calBonus74">Блок '+signed6(bonus).replace(/\.00$/,'')+'</small>':'')+'<small>'+ (ms?clock(ms/1000).slice(0,-3):'—')+'</small><b style="color:'+color(r)+'">'+(r==null?'—':'$'+Number(r.toFixed(1)))+'</b>'
+}
+function sum7(s,r){
+ return '<div class="shiftGrid"><div>За смену<b>'+money(r.total)+'</b></div><div>За час смены<b style="color:'+color(r.rate)+'">'+(r.rate==null?'—':money(r.rate))+'</b></div><div>На заказах<b>'+clock(r.active/1000)+'</b></div><div>Ожидание<b>'+clock(r.idle/1000)+'</b></div><div>Рабочее время<b>'+clock(r.ms/1000)+'</b></div><div>Паузы<b>'+clock(r.br/1000)+'</b></div></div><small>'+r.os.length+' зак. · '+praise(r.rate)+'</small>'
+}
+function paintShift(){
+ const s=current()||state.shifts.at(-1),run=!!current(),pause=paused(s),r=s?stats7(s):null;
+ $('shiftName').textContent=run?(pause?'На паузе':'Время смены'):s?'Последняя смена':'Время смены';
+ $('shiftClock').textContent=clock((r?.ms||0)/1000);
+ $('shiftHourly').textContent=r?.rate==null?'—':money(r.rate);$('shiftHourly').style.color=color(r?.rate);
+ $('shiftStart').disabled=run;$('shiftPause').disabled=!run||!!state.active;$('shiftEnd').disabled=!run||!!state.active;
+ $('shiftPause').textContent=pause?'Продолжить':'Пауза';
+ $('shiftHint').textContent=pause?'Пауза '+clock((Date.now()-s.breaks.at(-1)[0])/1000)+' · START возобновит смену':state.active&&run?'Для паузы или завершения сначала нажми STOP':'';
+ $('shiftInfo').innerHTML=s?'<b>'+stamp(s.start).slice(0,16)+' — '+(s.end?stamp(s.end).slice(0,16):pause?'пауза':'сейчас')+'</b>'+sum7(s,r)+'<p class="fieldNote">С учётом доли Adjustment и прогноза активного заказа. До расходов.</p>':'Начни смену, чтобы учитывать ожидание.';
+}
+function pause7(){
+ const s=current(),n=secNow();if(!s||state.active)return;
+ if(paused(s)){if(n<=s.breaks.at(-1)[0])s.breaks.pop();else s.breaks.at(-1)[1]=n}
+ else s.breaks.push([Math.max(n,s.start),null]);
+ save();paintShift()
+}
+function history7(ds,os,total){
+ const ms=ds.reduce((n,d)=>n+time7(d),0),r=ms?usd(usd(total)*3600000/ms):null;
+ let out='<div class="panel6">'+line6('Рабочее время',ms?clock(ms/1000):'—')+line6('За час работы (без прошлых начислений)',r==null?'—':money(r))+'</div>';
+ if(ds.length===1){
+ const d=ds[0];
+ state.shifts.forEach((s,i)=>{if(s.start<midnight(changeDate(d,1))&&(s.end??Date.now())>midnight(d))out+='<div class="panel6"><b>Смена · '+stamp(s.start).slice(0,16)+' — '+(s.end?stamp(s.end).slice(0,16):'сейчас')+'</b>'+sum7(s,stats7(s))+'<button class="softButton full7" data-editshift="'+i+'">Изменить смену</button></div>'});
+ if(os.some(o=>!owner74(o)))out+='<p class="fieldNote">Есть заказы вне смен. Доход за день включает все заказы, проверь часы.</p>'
+ }
+ return out
+}
+const box=$('tools7'),body7=$('content7');
+function show7(title,html){
+ $('title7').textContent=title;body7.innerHTML=html;if(!box.open)box.showModal();box.scrollTop=0
+}
+function field7(label,t){return '<label>'+label+'<input type="datetime-local" step="1" value="'+dt6(t)+'"></label>'}
+function editor7(mode,idx=-1){
+ const old=state.shifts[idx],now=secNow(),d=histDay||localDate(),manual=mode==='manual',ending=mode==='end',startOnly=mode==='start',finished=ending||manual||!!old?.end;
+ const first=old?.start??(manual?Math.min(now,midnight(d)+8*3600000):now);
+ const last=old?.end??(manual?Math.min(now,midnight(d)+18*3600000):now);
+ const row=(a,b)=>'<div class="pause7">'+field7('Начало паузы',a)+field7('Конец паузы',b)+'<button class="softButton">Убрать паузу</button></div>';
+ const breaks=(old?.breaks||[]).filter(x=>x[1]!==null||finished&&x[0]<last);
+ show7(startOnly?'Начать смену':ending?'Завершить смену':manual?'Добавить смену':'Изменить смену',
+ field7('Вышел работать',first)+(finished?field7('Закончил работать',last):'')+
+ '<div id="rests7">'+breaks.map(([x,y])=>row(x,y??last)).join('')+'</div>'+
+ (finished?'<button class="softButton full7" id="more7">+ Добавить паузу</button>':'')+
+ '<div id="check7"></div><button class="softButton full7 ok7" id="commit7">'+(startOnly?'Начать смену':'Сохранить смену')+'</button><button class="softButton full7" id="back7">'+(ending?'Продолжить работу':'Отмена')+'</button>');
+ function read7(){
+ const vals=[...body7.querySelectorAll('input')].map(e=>Date.parse(e.value));
+ const start=vals.shift(),end=finished?vals.shift():null,limit=end??Date.now(),br=[];
+ while(vals.length)br.push([vals.shift(),vals.shift()]);
+ if(!finished&&paused(old))br.push(old.breaks.at(-1));
+ br.sort((a,b)=>a[0]-b[0]);
+ if(!Number.isFinite(start)||start<=0||!Number.isFinite(limit)||start>Date.now()||limit>Date.now()||finished&&limit<=start)throw Error('Проверь дату и время. Конец должен быть позже начала и не в будущем.');
+ if(finished&&limit-start>366*86400000)throw Error('Проверь год смены.');
+ if(state.shifts.some((s,i)=>i!==idx&&start<(s.end??Infinity)&&(end??Infinity)>s.start))throw Error('Это время пересекается с другой сменой.');
+ let prev=start;
+ for(const [x,y] of br){
+ if(!Number.isFinite(x)||x<prev||x>limit||y!=null&&(!Number.isFinite(y)||y<=x||y>limit))throw Error('Проверь границы пауз. Они должны быть внутри смены и не пересекаться.');
+ if([...state.orders,...(state.active?[state.active]:[])].some(o=>o.startMs<(y??Infinity)&&(o.endMs??Infinity)>x))throw Error('Пауза пересекается с заказом.');
+ prev=y??limit
+ }
+ const s={start,end,breaks:br};
+ if(finished&&!spans7(s).ms)throw Error('Вся смена попала в паузу.');
+ return s
+ }
+ function preview(){
+ try{const s=read7();$('check7').innerHTML=sum7(s,stats7(s));$('commit7').disabled=false}
+ catch(e){$('check7').textContent=e.message;$('commit7').disabled=true}
+ }
+ $('back7').onclick=()=>box.close();
+ $('rests7').onclick=e=>{if(e.target.tagName==='BUTTON'){e.target.parentElement.remove();preview()}};
+ if(finished)$('more7').onclick=()=>{$('rests7').insertAdjacentHTML('beforeend',row(first,Math.min(first+1800000,last)));preview()};
+ body7.oninput=preview;box.onclose=()=>{body7.oninput=null};preview();
+ $('commit7').onclick=()=>{
+ let s;try{s=read7()}catch(e){return preview()}
+ const lost=state.orders.filter(o=>old&&belongs(o,old)&&!belongs(o,s)||belongs(o,s)&&s.end&&o.endMs>s.end||o.startMs<s.start&&o.endMs>s.start);
+ if(lost.length&&!confirm('За границы смены выходят заказы ('+lost.length+'). Сами записи сохранятся. Продолжить?'))return;
+ if(old)state.shifts[idx]=s;else state.shifts.push(s);state.shifts.sort((a,b)=>a.start-b.start);
+ save();box.close();refreshFull(true);toast(storageWorks?'Смена сохранена':'Ошибка сохранения')
+ }
+}
+$('close7').onclick=()=>box.close();
+$('shiftStart').onclick=()=>editor7('start');
+$('shiftPause').onclick=pause7;
+$('shiftEnd').onclick=()=>editor7('end',state.shifts.indexOf(current()));
+$('manual7').onclick=()=>editor7('manual');
+$('history6').addEventListener('click',e=>{if(e.target.dataset.editshift!=null)editor7('edit',Number(e.target.dataset.editshift))});
+function report7(){
+ const [a,b]=bounds6();if(!a||!b||a>b)throw Error('Проверь даты');
+ const alloc=allocations6(),lo=midnight(a),hi=midnight(changeDate(b,1)),now=Date.now();
+ const orders=state.orders.filter(o=>o.date>=a&&o.date<=b).sort((x,y)=>x.startMs-y.startMs);
+ const list=state.shifts.filter(s=>s.start<hi&&(s.end??now)>lo),dates=new Set(orders.map(o=>o.date));
+ const lines=['Prop22 • '+a+' — '+b+' • USD, местное время. Заказы по дню начала. Смены показаны целиком, итоги дней отдельно.','Цели день/неделя/месяц '+[state.settings.goal,state.weeklyGoal,state.monthlyGoal].join('/')+'; ставки мин/мин с милями/миля '+[state.settings.rate,state.timeRate,state.mileRate].join('/')];
+ if(state.active&&state.active.startMs<hi&&now>lo)lines.push('Заказ идёт с '+stamp(state.active.startMs)+' на '+stamp(now)+', вне итогов заказов');
+ list.forEach((s,i)=>{
+ const r=stats7(s,alloc,now);
+ lines.push('Смена '+(i+1)+' '+stamp(s.start)+' — '+(s.end?stamp(s.end):'идёт '+stamp(now))+' работа '+clock(r.ms/1000)+' актив '+clock(r.active/1000)+' ожидание '+clock(r.idle/1000)+' паузы '+clock(r.br/1000)+' прогноз '+money(r.total)+' за час '+(r.rate==null?'—':money(r.rate)));
+ for(const [x,y] of s.breaks)lines.push('Пауза '+stamp(x)+' — '+(y?stamp(y):'идёт'));
+ for(const [x,y] of r.gaps)lines.push('Ожидание '+stamp(x)+' — '+stamp(y));
+ for(let d=localDate(new Date(Math.max(lo,s.start)));d<=b&&midnight(d)<(s.end??now);d=changeDate(d,1))dates.add(d)
+ });
+ for(const d of Object.keys(state.onlineByDate))if(d>=a&&d<=b&&state.onlineByDate[d])dates.add(d);
+ const postings=postings74(a,b),bonuses=bonuses74(a,b);
+ for(const d of [...postings,...bonuses].map(p=>p.d))dates.add(d);
+ const periods=new Set(postings.map(p=>p.key));let work=0,covered=0,complete=true;
+ lines.push('Заказ | смена | сервис | начало | конец | секунд | база | чай | мили | ставка/мин | ставка/миля | разница | доля доплаты или оценка при неполной базе | итог | период | ввод');
+ for(const d of [...dates].sort()){
+ const os=orders.filter(o=>o.date===d),ms=time7(d),total=usd(os.reduce((v,o)=>v+amount7(o,alloc),0));work+=ms;if(ms)covered+=total;else if(os.length)complete=false;
+ lines.push('День '+d+' работа '+(ms?clock(ms/1000):'—')+' итог '+money(total+actual74(d,d)+bonus74(d,d))+' за час (заказы) '+(ms?money(total*3600000/ms):'—'));
+ for(const p of postings.filter(p=>p.d===d))lines.push('Начисление Adjustment|'+p.k+'|'+d+'|'+money(p.amount)+'|период '+p.period+' до '+changeDate(p.period,P6[p.k][3]-1)+'|части '+p.parts.map(money).join('/')+'|начислено '+(p.posted||'—')+'|получено '+(p.received||'—'));
+ for(const p of bonuses.filter(p=>p.d===d))lines.push('Компенсация блока|'+p.k+'|'+d+'|'+money(p.amount)+'|заказ '+p.ref.replace('T',' '));
+ for(const o of os){
+ const key=o.platform?o.platform+'|'+period6(o.platform,o.date,o.startMs).start:'';
+ if(key)periods.add(key);
+ lines.push(['Заказ',list.indexOf(owner74(o,now))+1||'—',P6[o.platform]?.[0]??'—',stamp(o.startMs),stamp(o.endMs),o.durationSec,o.base??'—',o.tips,o.miles??'—',o.rateUsed??(o.miles==null?state.settings.rate:state.timeRate),o.mileRateUsed??state.mileRate,o.base==null?'—':signed6(floor6(o)-o.base),extra7(o,alloc),amount7(o,alloc),key.replace('|','/'),o.manual?'ручной':'таймер'].join('|'))
+ }}
+ for(const [k,g] of Object.entries(groups6()))if(periods.has(k)){
+ const p=state.payments[k];lines.push(k+' до '+changeDate(g.end,-1)+' прогноз за весь период '+money(payout6(g))+' начислено '+(p?money(p.amount):'—')+' дата '+(p?.posted||'—')+' получено '+(p?.date||'—'))
+ }
+ for(const p of postings)if(!groups6()[p.key])lines.push(p.key+' до '+changeDate(p.period,P6[p.k][3]-1)+' прогноз без заказов — начислено '+money(p.amount)+' дата '+(p.posted||'—')+' получено '+(p.received||'—'));
+ const st=stats6(orders);lines.push('Всего '+orders.length+' заказов, база '+money(st.base)+' чай '+money(st.tips)+' актив '+clock(st.sec)+' мили известные '+st.mi.toFixed(2)+' с доплатой '+money(orders.reduce((n,o)=>n+amount7(o,alloc),0)+actual74(a,b)+bonus74(a,b))+' из них фактический Adjustment '+money(actual74(a,b))+' компенсации блоков '+money(bonus74(a,b))+' за час по дням с учётом времени (без прошлых начислений) '+(work?money(covered*3600000/work):'—')+(complete?'':' (есть дни без часов)'));
+ return lines.join('\n')
+}
+function copy7(str,subject='Отчёт'){
+ const value=String(str);
+ function fallback(){
+ show7(subject,'<p>Автоматическое копирование недоступно. Выдели весь отчёт и нажми «Скопировать».</p><textarea readonly rows="9" id="copyArea"></textarea><button class="softButton full7" id="retryCopy74">Скопировать весь текст</button>');
+ const area=$('copyArea');area.value=value;area.focus();area.select();area.setSelectionRange(0,value.length);
+ $('retryCopy74').onclick=()=>{area.focus();area.select();area.setSelectionRange(0,value.length);try{if(document.execCommand('copy')){toast(subject+' скопирован целиком');box.close();return}}catch{}};
+ }
+ function legacy(){
+ const area=document.createElement('textarea');area.value=value;area.readOnly=true;area.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;font-size:16px';
+ (box.open?body7:document.body).append(area);area.focus();area.select();area.setSelectionRange(0,value.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch{}finally{area.remove()}
+ if(ok)toast(subject+' скопирован целиком');else fallback()
+ }
+ try{if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>toast(subject+' скопирован целиком'),legacy)}else legacy()}catch{legacy()}
+}
+$('earn6').addEventListener('click',e=>{if(e.target.id==='copy7'){try{copy7(report7())}catch(err){alert(err.message)}}});
+function tips7(input=''){
+ show7('Чаевые Amazon Flex','<p>Вставь ссылку или текст из чата. Строка на заказ — дата, начало, база и фактические чаевые. Проверь совпадения перед сохранением. Только Amazon Flex.</p><details><summary>Запрос для чата со скриншотом</summary><p style="user-select:text;-webkit-user-select:text">Сверь итоговые чаевые Amazon Flex. Верни для трекера только строки в формате ГГГГ-ММ-ДД ЧЧ:ММ БАЗА ЧАЕВЫЕ, время начала 24 ч, суммы через точку без $. Не угадывай пропуски. Ссылка для сверки — '+location.origin+'/index.html'+'#tips=2025-06-10,07:30,28,15 (пример, разделяй заказы точкой с запятой). Не включай имена и адреса.</p></details><p></p><textarea id="tipText" rows="4" placeholder="2025-06-10 07:30 28.00 15.00"></textarea><button id="match7" class="softButton full7 ok7">Сверить заказы</button><div id="matches7"></div>');
+ $('tipText').value=input;
+ $('tipText').oninput=()=>{$('matches7').innerHTML=''};
+ $('match7').onclick=()=>{
+ let raw=$('tipText').value.trim();
+ try{if(raw.includes('#tips='))raw=decodeURIComponent(raw.split('#tips=')[1])}catch{return alert('Повреждённая ссылка')}
+ const lines=raw.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length||lines.length>100)return alert('Нужно от 1 до 100 строк');
+ const rows=lines.map(l=>{
+ const m=l.match(/^(\d{4}-\d\d-\d\d)[ T,]+([01]\d|2[0-3]):([0-5]\d)[ ,]+(\d{1,5}(?:\.\d{1,2})?)[ ,]+(\d{1,5}(?:\.\d{1,2})?)$/);
+ if(!m)return null;
+ const [,date,h,min,base,tips]=m;
+ const opts=state.orders.filter(o=>o.date===date&&o.platform==='flex'&&o.base===Number(base)).sort((a,b)=>a.startMs-b.startMs);
+ const exact=opts.filter(o=>dt6(o.startMs).slice(11,16)===h+':'+min);
+ return {date,h,min,base,v:Number(tips),opts,pick:exact.length===1?exact[0]:null}
+ });
+ if(rows.some(x=>!x))return alert('Проверь формат. Пример: 2025-06-10 07:30 28.00 15.00');
+ const panel=$('matches7');
+ panel.innerHTML=rows.map((r,i)=>'<div class="panel6"><b>'+r.date+' · '+r.h+':'+r.min+' · база $'+r.base+'</b><p>Новые чаевые '+money(r.v)+'</p><select id="sel7'+i+'"><option value="">'+(r.opts.length?'Пропустить / выбрать вручную':'Совпадений нет')+'</option>'+r.opts.map((o,j)=>'<option value="'+j+'" '+(r.pick===o?'selected':'')+'>№'+(j+1)+' · '+dt6(o.startMs).slice(11)+' – '+dt6(o.endMs).slice(11)+' · '+money(o.tips)+'</option>').join('')+'</select></div>').join('')+'<div id="diff7"></div><button class="softButton full7 ok7" id="apply7">Подтвердить изменения</button>';
+ function recalc(){
+ const seen=new Set(),changes=[],days=new Map();let conflict=false;
+ rows.forEach((r,i)=>{
+ const o=r.opts[$('sel7'+i).value];if(!o)return;
+ if(seen.has(o))conflict=true;seen.add(o);
+ if(o.tips!==r.v){changes.push([o,r.v]);days.set(r.date,(days.get(r.date)||0)+r.v-o.tips)}
+ });
+ const a=allocations6();$('diff7').innerHTML=conflict?'Один заказ выбран дважды':changes.map(([o,v])=>line6(stamp(o.startMs).slice(0,16),money(o.tips)+' → '+money(v))).join('')+[...days].map(([d,delta])=>{const t=state.orders.filter(o=>o.date===d).reduce((n,o)=>n+amount7(o,a),0);return line6(d,money(t)+' → '+money(t+delta))}).join('')+'<p>Изменений '+changes.length+' из '+rows.length+'</p>'+(!changes.length&&!state.orders.length?'<p>Здесь история пустая. Скопируй ссылку, открой трекер через привычную иконку и вставь её в «История → Из чата».</p><button class="softButton full7" id="copyTip7">Скопировать ссылку</button>':'');if($('copyTip7'))$('copyTip7').onclick=()=>copy7($('tipText').value,'Текст');
+ $('apply7').disabled=conflict||!changes.length;return conflict?[]:changes
+ }
+ panel.onchange=recalc;recalc();
+ $('apply7').onclick=()=>{const c=recalc();if(!c.length)return;const old=c.map(([o])=>o.tips);c.forEach(([o,v])=>o.tips=v);save();if(!storageWorks){c.forEach(([o],i)=>o.tips=old[i]);return alert('Не удалось сохранить')}box.close();refreshFull();toast('Обновлено заказов: '+c.length)}
+ };
+ if(input)$('match7').click()
+}
+$('tips7').onclick=()=>review72();
+function checkHash7(){if(location.hash.startsWith('#tips=')){const url=location.href;history.replaceState(null,'',location.pathname+location.search);tips7(url)}}
+window.addEventListener('hashchange',checkHash7);
+// Declarative edits only. Work on an isolated draft until the user approves.
+const guide72=`Трекер Prop22 7.4.0. По моей диктовке дай блок обычного текста, одна команда в строке. Для короткого пакета также дай ссылку ${location.origin}/#send= и команды через ; без пробелов. Никаких персональных данных. Даты местные YYYY-MM-DD, время HH:MM или HH:MM:SS, можно YYYY-MM-DDTHH:MM. Десятичная точка. Сервисы flex,spark,dd,gh,uber,veho. D — дата начала, P — код сервиса, T — исходное время начала. Передавай только изменяемые поля. Примеры синтаксиса:
+order,D,P,T,tips=15,base=28,miles=8.5,start=08:01,end=09:00,platform=spark,seconds=3540
+add,D,P,T,end=09:00,base=28,tips=15,miles=8
+shift,D,start=06:30,end=18:00,breaks=10:00-10:30/13:00-13:15
+newshift,D,start=06:30,end=18:00
+break,D,start=11:00,end=11:30
+pay,D,P,amount=50,parts=30/20,posted=2025-05-15
+bonus,2025-05-17,flex,amount=10,ref=2025-05-16T10:30
+set,goal=200,weeklyGoal=1400,monthlyGoal=5000,rate=0.40,timeRate=0.338,mileRate=0.37
+calendar,P,anchor=D,delay=2
+hours,D,minutes=600
+timer,D,start=08:00
+Только по явной просьбе отдельной командой: cancel,D отменяет текущий таймер без сохранения, remove,D,P,T удаляет один заказ.
+finish,D,P,end=09:00,base=28,tips=15,miles=8
+У order можно добавить matchBase=число. Неизвестный сервис старого заказа — none. У shift и break можно добавить at=T для выбора из нескольких смен. shift меняет существующую смену, newshift создаёт новую, без end она открыта. breaks заменяет все перерывы, breaks=none очищает их, break добавляет один. Ночные перерывы указывай с полными датами через ~ вместо дефиса. pause,D,start=10:00 и resume,D,end=10:30 для открытой смены. В pay D — любой день нужного расчётного периода, не дата получения. posted — начисление (зачисляется в заработок этого дня), date — получение. parts — суммы частей одного начисления через /; их сумма должна совпадать с amount. bonus — отдельная компенсация блока, D дата начисления, ref дата и время исходного заказа, amount сумма. Для очистки отдельной даты укажи none. Не угадывай пропуски и не дублируй заказы. Если не знаешь дату или период — уточни.`;
+const clone72=v=>JSON.parse(JSON.stringify(v));
+function need72(ok,msg){if(!ok)throw Error(msg)}
+function date72(v){
+ need72(/^20\d\d-\d\d-\d\d$/.test(v)&&Number.isFinite(midnight(v))&&localDate(dateFromKey(v))===v,'Проверь дату ГГГГ-ММ-ДД');return v
+}
+function time72(d,v){
+ need72(typeof v==='string','Укажи время');const full=v.includes('T')?v:d+'T'+v,t=Date.parse(full);
+ need72(/^20\d\d-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(full)&&Number.isFinite(t)&&dt6(t).startsWith(full),'Проверь время и дату');
+ need72(t<=Date.now(),'Время ещё не наступило');return t
+}
+function num72(x,lo=0,hi=100000,places=2){
+ need72(/^\d+(\.\d+)?$/.test(x)&&x>=lo&&x<=hi&&(x.split('.')[1]||'').length<=places,'Проверь число '+x);return Number(x)
+}
+function platform72(x,blank=false){
+ if(blank&&x==='none')return '';
+ need72(Object.hasOwn(P6,x),'Сервис: flex, spark, dd, gh, uber или veho');return x
+}
+function parse72(raw){
+ need72(raw.length<65536,'Слишком большой пакет. Раздели его на части.');
+ const payload=raw.includes('#edit=')?decodeURIComponent(raw.split('#edit=')[1]):raw;
+ const lines=payload.trim().split(/[;\n]+/).map(s=>s.trim()).filter(Boolean);
+ need72(lines.length&&lines.length<=100,'Вставь от 1 до 100 команд');
+ return lines.map((line,index)=>{
+ const parts=line.split(',').map(x=>x.trim()),kind=parts.shift(),args=[],f=Object.create(null);
+ for(const x of parts){
+  if(!x.includes('=')){args.push(x);continue}
+  const m=x.match(/^([a-zA-Z]+)=([a-zA-Z0-9.:~\/-]+)$/);
+  need72(m&&!Object.hasOwn(f,m[1]),'Строка '+(index+1)+': проверь поля');f[m[1]]=m[2]
+ }
+ return {kind,args,f}
+ })
+}
+function summary72(s){
+ return stamp(s.start)+' — '+(s.end?stamp(s.end):'идёт')+'\nПаузы: '+(s.breaks.map(([a,b])=>stamp(a)+' → '+(b?stamp(b):'идёт')).join(', ')||'нет')+'\nРабота: '+clock(spans7(s).ms/1000)
+}
+function order72(o){return (P6[o.platform]?.[0]||'Без платформы')+' · '+stamp(o.startMs)+' — '+stamp(o.endMs)+'\nАктивно '+clock(o.durationSec)+' · база '+(o.base==null?'—':money(o.base))+' · чай '+money(o.tips)+' · '+(o.miles??'—')+' mi'}
+function draft72(raw){
+ const original=state, draft=clone72(state),changes=[],touched=new Set(),warnings=new Set();let destructive=false;
+ const mark=(key)=>{need72(!touched.has(key),'Повторная правка одной записи. Объедини поля.');touched.add(key)};
+ const log=(title,before,after)=>{if(before!==after)changes.push({title,before,after})};
+ const unique=(arr,label)=>{need72(arr.length===1,arr.length?'Найдено несколько записей. Уточни время с секундами или базу.':label+' не найдена. Проверь дату и время.');return arr[0]};
+ const commands=parse72(raw);
+ need72(!commands.some(c=>c.kind==='calendar'&&c.f.anchor&&commands.some(x=>x.kind==='pay'&&x.args[1]===c.args[0])),'Меняй границы и выплату этого сервиса отдельными пакетами.');
+ function apply({kind:k,args,f}){
+ const [D,P,T]=args;
+ function schema(n,names){
+  need72(args.length===n&&Object.keys(f).every(x=>names.split(' ').includes(x))&&(Object.keys(f).length||!names||k==='remove'),'Проверь число параметров и названия полей')
+ }
+ if(k==='set'){
+ const fields={goal:'Цель дня',weeklyGoal:'Цель недели',monthlyGoal:'Цель месяца',rate:'Обычная ставка',timeRate:'Ставка с милями',mileRate:'Ставка за милю'};
+ schema(0,Object.keys(fields).join(' '));
+ for(const [x,v] of Object.entries(f)){
+ mark('set'+x);const obj=['rate','goal'].includes(x)?draft.settings:draft;
+ const old=obj[x];obj[x]=x.endsWith('Rate')||x==='rate'?num72(v,x==='rate'?.01:.001,3,5):num72(v,.01,1000000);
+ need72(x!=='goal'||obj[x]<=100000,'Цель дня выше лимита');
+ log(fields[x],String(old),String(obj[x]))
+ }return
+ }
+ if(k==='calendar'){
+ schema(1,'anchor delay');const p=platform72(D),old=draft.calendars[p]||{},v={...old};mark('cal'+p);
+ if(f.anchor)v.anchor=date72(f.anchor);
+ if(f.delay)v.delay=num72(f.delay,0,30,0);
+ if(f.anchor&&diff6(v.anchor,old.anchor||P6[p][2])%P6[p][3]!==0){
+ need72(!Object.keys(draft.payments).some(x=>x.startsWith(p+'|')),'Смена границ отделит выплаты от заказов. Сначала сверь периоды вручную.');
+ warnings.add('Изменятся границы расчётных периодов и суммы доплат.')
+ }
+ const desc=c=>(c.anchor||P6[p][2])+' · задержка '+(c.delay??P6[p][4])+' дн.';
+ log(P6[p][0]+' · календарь',desc(old),desc(v));draft.calendars[p]=v;return
+ }
+ const d=date72(D);
+ if(k==='pay'){
+ schema(2,'amount date posted parts');const p=platform72(P),per=period6(p,d),key=p+'|'+per.start;
+ mark(key);const old=draft.payments[key],v={...old};
+ const signed=x=>{need72(/^-?\d+(\.\d{1,2})?$/.test(x)&&Math.abs(Number(x))<=1000000,'Проверь сумму '+x);return Number(x)};
+ if(f.amount){v.amount=signed(f.amount);if(!f.parts&&v.amount!==old?.amount)delete v.parts}
+ if(f.parts){const parts=f.parts.split('/').map(signed);need72(parts.length<=100,'Слишком много частей');const total=usd(parts.reduce((a,b)=>a+b,0));need72(Math.abs(total)<=1000000&&(!f.amount||total===v.amount),'Сумма частей не совпадает');v.amount=total;v.parts=parts}
+ for(const x of ['date','posted'])if(f[x])v[x]=f[x]==='none'?'':date72(f[x]);
+ need72(v.amount!=null&&(v.date||v.posted),'Укажи сумму и дату получения или начисления');
+ need72(!v.date||!v.posted||v.date>=v.posted,'Получение раньше начисления');
+ if(!groups6()[key])warnings.add('За этот период нет заказов. Выплата сохранится в Adjustment и в календаре на дату начисления.');
+ const desc=x=>x?money(x.amount)+(x.parts?.length>1?' ('+x.parts.map(money).join(' / ')+')':'')+' · начислено '+(x.posted||'—')+' · получено '+(x.date||'—'):'Нет выплаты';
+ log('Adjustment · '+P6[p][0]+' · '+per.start+' — '+changeDate(per.end,-1),desc(old),desc(v));draft.payments[key]=v;return
+ }
+ need72(d<=localDate(),'Дата ещё не наступила');
+ if(k==='bonus'){
+ schema(2,'amount ref');const p=platform72(P),ref=f.ref;
+ need72(/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(ref||''),'Укажи дату и время заказа в ref');time72(ref.slice(0,10),ref);
+ need72(/^-?\d+(\.\d{1,2})?$/.test(f.amount||'')&&Math.abs(Number(f.amount))<=1000000,'Проверь сумму компенсации');
+ const key=p+'|'+d+'|'+ref;mark('bonus'+key);const old=draft.bonuses[key],amount=Number(f.amount);draft.bonuses[key]={amount};
+ log('Компенсация блока · '+P6[p][0]+' · '+d+' · '+ref,old?money(old.amount):'Нет компенсации',money(amount));return
+ }
+ if(k==='hours'){
+ schema(1,'minutes');mark(k+d);const m=num72(f.minutes,0,2880,0);
+ log('Ручное время · '+d,(draft.onlineByDate[d]||0)+' мин',m+' мин');draft.onlineByDate[d]=m;
+ if(draft.shifts.some(s=>s.start<midnight(changeDate(d,1))&&(s.end??Date.now())>midnight(d)))warnings.add('При наличии смены в календаре используются часы смены.');return
+ }
+ if(k==='cancel'){
+ schema(1,'');need72(commands.length===1&&draft.active?.date===d,'Отменить активный заказ можно только отдельно за день его начала.');
+ log('Отменить таймер заказа',stamp(draft.active.startMs),'Остановить без записи заказа');draft.active=null;destructive=true;return
+ }
+ if(k==='timer'){
+ schema(1,'start');mark('timer');const t=time72(d,f.start);
+ need72(!draft.active||draft.active.date===d,'Уже есть заказ за другой день');
+ log('Начало текущего заказа',draft.active?stamp(draft.active.startMs):'Таймер выключен',stamp(t));
+ draft.active={startMs:t,date:localDate(new Date(t))};return
+ }
+ if(['order','add','finish','remove'].includes(k)){
+ const isNew=k==='add'||k==='finish',fin=k==='finish';
+ schema(fin?2:3,k==='remove'?'matchBase':isNew?'base tips miles end seconds':'base tips miles start end seconds platform matchBase');
+ const p=platform72(P,!isNew);
+ if(fin){mark('timer');need72(draft.active?.date===d,'Нет активного заказа за этот день')}
+ need72(fin||!T.includes('T')||T.startsWith(d+'T'),'Дата и время не совпадают');const begin=fin?draft.active.startMs:time72(d,T);
+ const matches=o=>o.platform===p&&o.date===d&&(fin?o.startMs===begin:dt6(o.startMs).startsWith(T.includes('T')?T:d+'T'+T));
+ let o;
+ if(isNew){
+ need72(f.end,'Укажи конец заказа');need72(!draft.orders.some(matches),'Такой заказ уже есть. Для изменения используй order.');
+ o={id:crypto.randomUUID(),platform:p,date:d,startMs:begin,endMs:begin,base:null,tips:0,miles:null,manual:!fin};draft.orders.push(o);
+ if(fin)draft.active=null
+ }else{
+ const mb=f.matchBase?num72(f.matchBase):null;
+ o=unique(draft.orders.filter(v=>matches(v)&&(mb===null||v.base===mb)),'Запись заказа')
+ }
+ mark('order'+o.id);const old=isNew?'Новый заказ':order72(o);
+ if(k==='remove'){
+ need72(commands.length===1,'Удаление заказа выполняется отдельно');
+ draft.orders.splice(draft.orders.indexOf(o),1);destructive=true;log('Удалить заказ',old,'Удалить только эту запись');return
+ }
+ const miles=o.miles;
+ if(f.platform)o.platform=platform72(f.platform,true);
+ for(const x of ['base','tips','miles'])if(f[x])o[x]=f[x]==='none'&&x!=='tips'?null:num72(f[x],0,100000,x==='miles'?5:2);
+ if(isNew||(miles==null)!==(o.miles==null)){o.rateUsed=o.miles==null?draft.settings.rate:draft.timeRate;o.mileRateUsed=draft.mileRate}
+ if(f.start)o.startMs=time72(d,f.start);
+ if(f.end)o.endMs=time72(d,f.end);
+ need72(o.endMs>=o.startMs&&o.endMs-o.startMs<=172800000,'Проверь конец заказа. Для ночного укажи полную дату.');
+ o.date=localDate(new Date(o.startMs));
+ if(f.seconds)o.durationSec=num72(f.seconds,0,172800,0);
+ else if(isNew||f.start||f.end)o.durationSec=Math.round((o.endMs-o.startMs)/1000);
+ if(isNew||f.start||f.platform)need72(!draft.orders.some(v=>v!==o&&v.platform===o.platform&&v.startMs===o.startMs),'Дубль по времени и сервису');
+ if(isNew||f.start||f.end)need72(!draft.shifts.some(s=>s.breaks.some(([a,b])=>o.startMs<(b??Infinity)&&o.endMs>a)),'Заказ попал в паузу');
+ log(fin?'Закончить текущий заказ':isNew?'Добавить заказ':'Изменить заказ',old,order72(o));return
+ }
+ need72(['newshift','shift','pause','resume','break'].includes(k),'Неизвестная команда');
+ const create=k==='newshift';
+ schema(1,create?'start end breaks':k==='shift'?'at start end breaks':k==='break'?'at start end':k==='pause'?'at start':'at end');
+ const at=f.at?time72(d,f.at):null;
+ const s=create?{start:time72(d,f.start),end:null,breaks:[]}:unique(draft.shifts.filter(s=>localDate(new Date(s.start))===d&&(!at||dt6(s.start).startsWith(dt6(at).slice(0,f.at.length===5?16:19)))),'Смена');
+ const old=create?'Нет смены':summary72(s),prior=draft.orders.filter(o=>!create&&belongs(o,s));
+ if(k==='shift'||create){
+ if(!create&&s.end===null&&f.end&&draft.active)throw Error('Сначала заверши текущий заказ');
+ if(f.start)s.start=time72(d,f.start);
+ if(f.end){s.end=time72(d,f.end);if(paused(s))s.breaks.at(-1)[1]=s.end}
+ if(f.breaks)s.breaks=f.breaks==='none'?[]:f.breaks.split('/').map(v=>{
+ const pair=v.split(v.includes('~')?'~':'-');need72(pair.length===2,'Неверный формат паузы');return pair.map(x=>time72(d,x))
+ })
+ }else if(k==='break')s.breaks.push([time72(d,f.start),time72(d,f.end)]);
+ else if(k==='pause'){need72(!s.end&&!paused(s)&&!draft.active,'Проверь открытую смену и активный заказ');s.breaks.push([time72(d,f.start),null])}
+ else{need72(!s.end&&paused(s),'Смена не на паузе');s.breaks.at(-1)[1]=time72(d,f.end)}
+ if(create)draft.shifts.push(s);
+ draft.shifts.sort((a,b)=>a.start-b.start);
+ const limit=s.end??Date.now();
+ need72(s.start<=limit&&(!s.end||s.end>s.start)&&limit-s.start<=366*86400000,'Неверная длительность смены');
+ need72(!draft.shifts.some(v=>v!==s&&s.start<(v.end??Infinity)&&v.start<(s.end??Infinity)),'Смены пересекаются');
+ s.breaks.sort((a,b)=>a[0]-b[0]);let cursor=s.start;
+ for(const [a,b] of s.breaks){
+ need72(a>=cursor&&a<=limit&&(b===null?!s.end:b>a&&b<=limit),'Паузы пересекаются или выходят за пределы смены');
+ need72(!draft.orders.some(o=>o.startMs<(b??Infinity)&&o.endMs>a),'Пауза пересекается с заказом');cursor=b??Infinity
+ }
+ need72(!s.end||spans7(s).ms>0,'Пауза на всю смену');
+ if(prior.some(o=>!belongs(o,s))||draft.orders.some(o=>belongs(o,s)&&o.endMs>limit||o.startMs<s.start&&o.endMs>s.start))warnings.add('Есть заказы за границами смены. Проверь время.');
+ if(s.end&&draft.active&&draft.active.startMs>=s.start&&draft.active.startMs<=s.end)throw Error('Сначала заверши текущий заказ');
+ log(create?'Добавить смену':'Изменить смену',old,summary72(s))
+ }
+ try{
+ state=draft;
+ commands.forEach((cmd,i)=>{try{apply(cmd)}catch(e){throw Error('Строка '+(i+1)+'. '+e.message)}});
+ if(draft.active)need72(!draft.shifts.some(s=>s.breaks.some(([a,b])=>draft.active.startMs<(b??Infinity)&&Date.now()>a)),'Текущий заказ пересекает паузу');
+ need72(changes.length,'Изменений нет. Проверь, не внесены ли уже эти данные.');
+ return {draft,changes,destructive,warnings}
+ }finally{state=original}
+}
+const undoKey72=KEY+'_undo72';
+function sync72(){
+ $('rate').value=state.settings.rate;
+ config6.querySelectorAll('[data-setting6]').forEach(t=>t.value=state[t.dataset.setting6]);
+ config6.querySelectorAll('[data-anchor6]').forEach(t=>t.value=state.calendars[t.dataset.anchor6]?.anchor||P6[t.dataset.anchor6][2]);
+ config6.querySelectorAll('[data-delay6]').forEach(t=>t.value=state.calendars[t.dataset.delay6]?.delay??P6[t.dataset.delay6][4]);
+ refreshFull(true);
+}
+function review72(input='',mail=null){
+ if(editingId!==null){alert('Закрой карточку заказа и вставь ссылку через «История → Из чата».');return}
+ show7('Изменения из чата','<p class="fieldNote">Вставь текст команд или ссылку из чата. До подтверждения ничего не изменится.</p><textarea id="patch72" rows="4" spellcheck="false" autocapitalize="off" placeholder="Вставить сюда"></textarea><button class="softButton full7 ok7" id="review72">Проверить изменения</button><div id="result72" aria-live="polite"></div><details><summary style="padding:15px 0">Как подготовить команды</summary><p>Скопируй инструкцию в новый чат вместе со своей диктовкой. Ссылку с суммами не пересылай другим людям.</p><button class="softButton full7" id="guide72">Скопировать инструкцию</button><pre id="text72"></pre></details><button class="softButton full7" id="undo72" hidden>Отменить последнюю правку из чата</button>');
+ const area=$('patch72'),panel=$('result72');area.value=input;
+ $('text72').textContent=guide72;
+ $('guide72').onclick=()=>copy7(guide72,'Текст');
+ area.oninput=()=>panel.replaceChildren();
+ const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(key=>[key,x[key]])):x);
+ const eq=(a,b)=>stable(a)===stable(b);
+ try{
+ const u=JSON.parse(sessionStorage.getItem(undoKey72)||'null');
+ if(u&&eq(u.after,state)){
+ $('undo72').hidden=false;
+ $('undo72').onclick=()=>{
+ if(!eq(state,u.after)||!eq(JSON.parse(localStorage.getItem(KEY)),u.after))return alert('Данные изменились. Отмена недоступна.');
+ if(!confirm('Отменить последний пакет изменений из чата?'))return;
+ const prior=state;state=u.before;save();if(!storageWorks){state=prior;return alert('Не удалось сохранить')}
+ sessionStorage.removeItem(undoKey72);box.close();sync72();toast('Правка отменена')
+ }}
+ }catch{}
+ function review(){
+ panel.replaceChildren();
+ const raw=area.value.trim();
+ if(!raw.includes('#edit=')&&(raw.includes('#tips=')||/^\d{4}-\d\d-\d\d[ ,]/.test(raw))){tips7(raw);return}
+ const note=(value,cls='')=>{const e=document.createElement('div');e.className='card72 '+cls;e.textContent=value;panel.append(e)};
+ try{
+ need72(storageWorks,'Хранилище недоступно. Открой трекер через его иконку.');
+ const snapshot=JSON.stringify(state),disk=localStorage.getItem(KEY);
+ if(disk)need72(eq(normalize(JSON.parse(disk)),normalize(state)),'Данные в другой вкладке изменились. Обнови страницу.');
+ const {draft,changes,warnings,destructive}=draft72(raw);
+ note('К проверке: '+changes.length);
+ for(const item of changes)note(item.title+'\nБыло: '+item.before+'\nСтало: '+item.after);
+ for(const msg of warnings)note(msg,'warn72');
+ if(!state.orders.length&&!state.shifts.length)note('На этом устройстве история пустая. Если ожидаешь увидеть свои заказы, открой приложение через прежнюю иконку.','warn72');
+ const accept=document.createElement('button');accept.className='softButton full7 ok7';accept.id='apply72';accept.textContent=destructive?'Подтвердить действие':'Подтвердить изменения';panel.append(accept);
+ accept.onclick=()=>{
+ if(mail&&Date.now()>=mail.expiry){box.close();toast('Срок пакета истёк');return}
+ if(snapshot!==JSON.stringify(state)||disk!==localStorage.getItem(KEY)||area.value.trim()!==raw){panel.replaceChildren();note('Данные изменились. Проверь заново.','warn72');return}
+ if(destructive&&!confirm('Точно выполнить действие: '+changes[0].title+'?'))return;
+ const old=state;state=draft;save();if(!storageWorks){state=old;return alert('Не удалось сохранить пакет')}
+ box.close();sync72();if(mail)mailbox73.done(mail.id);
+ try{sessionStorage.setItem(undoKey72,JSON.stringify({before:old,after:state}))}catch{}
+ toast('Сохранено изменений: '+changes.length)
+ };
+ }catch(err){note(err.message,'warn72');if(!state.orders.length)note('Если история пустая, скопируй текст в установленное приложение.','warn72')}
+ const back=document.createElement('button');back.className='softButton full7';back.textContent='Скопировать текст правок';back.onclick=()=>copy7(raw,'Текст');panel.append(back)
+ }
+ $('review72').onclick=review;if(input)review()
+ if(mail){
+ $('title7').textContent='Новые правки'
+ area.hidden=true;area.readOnly=true;$('review72').hidden=true;body7.querySelector('p').textContent='Сверь изменения. Крестик оставит пакет на потом.'
+ body7.querySelector('details').hidden=true;$('undo72').hidden=true
+ const refuse=document.createElement('button');refuse.className='softButton full7';refuse.textContent='Отклонить пакет';refuse.id='reject73'
+ refuse.onclick=()=>{if(confirm('Удалить этот пакет без изменений?'))mailbox73.done(mail.id)}
+ panel.append(refuse)
+ }
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-chat72]'))review72()});
+function hash72(){
+ if(!location.hash.startsWith('#edit='))return;
+ const raw=location.href;history.replaceState(null,'',location.pathname+location.search);review72(raw)
+}
+window.addEventListener('hashchange',hash72);
+
+// One receiver per browser profile. The sender only receives a public key.
+const mailbox73=(()=>{
+ const O='p73.receiver',S='p73.sender',A='p73.pendingAck',alg={name:'ECDH',namedCurve:'P-256'},sub=crypto.subtle
+ const get=k=>JSON.parse(localStorage.getItem(k)||'null'),put=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+ const bytes=n=>crypto.getRandomValues(new Uint8Array(n)),hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')
+ const enc=s=>new TextEncoder().encode(s),b64=a=>btoa(Array.from(new Uint8Array(a),x=>String.fromCharCode(x)).join('')),un=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+ const gen=()=>sub.generateKey(alg,true,['deriveKey']),pub64=async p=>b64(await sub.exportKey('raw',p.publicKey))
+ async function aes(priv,pub){
+ const other=await sub.importKey('raw',pub,alg,false,[])
+ return sub.deriveKey({name:'ECDH',public:other},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ }
+ async function seal(pub,raw){
+ const ephemeral=await gen(),iv=bytes(12),k=await aes(ephemeral.privateKey,un(pub))
+ const cipher=await sub.encrypt({name:'AES-GCM',iv},k,enc(raw))
+ return b64([...un(await pub64(ephemeral)),...iv,...new Uint8Array(cipher)])
+ }
+ async function unlock(o,data){
+ const a=un(data),priv=await sub.importKey('jwk',o.priv,alg,false,['deriveKey'])
+ const k=await aes(priv,a.slice(0,65))
+ return new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:a.slice(65,77)},k,a.slice(77)))
+ }
+ async function api(action,key,fields={}){
+ const controller=new AbortController(),t=setTimeout(()=>controller.abort(),12000)
+ try{
+ const r=await fetch('/mail73',{method:'POST',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({action,key,...fields}),signal:controller.signal})
+ if(!r.headers.get('content-type')?.includes('application/json')||r.status===503)throw Error('Ящик ещё не подключён в Cloudflare.')
+ if(r.status===403)throw Error(action==='join'?'Код неверный или истёк. Нужен свежий код.':'Привязка недействительна. Подключи заново.')
+ const x=await r.json()
+ if(!r.ok||!x.ok)throw Error('Ящик временно недоступен. Попробуй ещё раз.')
+ return x
+ }catch(e){if(e.name==='AbortError'||e instanceof TypeError)throw Error('Нет связи с ящиком. Проверь интернет и повтори.');throw e}finally{clearTimeout(t)}
+ }
+ const btn=(id,label,ok=false)=>'<button class="softButton full7 '+(ok?'ok7':'')+'" id="'+id+'">'+label+'</button>'
+ const msg='<p id="status73" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p>'
+ function bind(id,fn){
+ const el=$(id),status=$('status73')
+ el.onclick=async()=>{el.disabled=true;try{await fn()}catch(e){status.textContent=e.message}finally{el.disabled=false}}
+ }
+ function settings(){
+ const o=get(O)
+ show7('Правки по ссылке',msg+btn('pair73',o?'Новый код привязки':'Получить код',true)+(o?btn('pull73','Проверить ящик')+btn('off73','Отключить и очистить ящик'):'')+'<p class="fieldNote">Код вводи только на странице трекера, открытой из чата. Никому его не отправляй. Заказы остаются здесь. Правки доступны до 24 часов.</p>')
+ const st=$('status73')
+ st.textContent=o?'Ящик настроен на этом устройстве. Новый код отключит прежнего отправителя.':'Начни здесь, в трекере с твоими заказами. Затем открой ссылку из чата.'
+ bind('pair73',async()=>{
+ if(o&&!confirm('Отключить прежнего отправителя и выдать код?'))return
+ let owner=o
+ if(!owner){
+ const p=await gen()
+ owner={key:hex(bytes(32)),priv:await sub.exportKey('jwk',p.privateKey),pub:await pub64(p)}
+ }
+ const code=String(Number(BigInt('0x'+hex(bytes(8)))%1000000000000n)).padStart(12,'0')
+ await api('pair',owner.key,{pub:owner.pub,code});put(O,owner)
+ show7('Код на 10 минут','<div class="card72" style="font:700 24px monospace;text-align:center;color:var(--mint)">'+code.match(/.{4}/g).join(' ')+'</div><p>Открой ссылку из ChatGPT и введи эти 12 цифр. Затем вернись сюда.</p>'+msg+btn('pull73','Проверить связь',true))
+ bind('pull73',()=>pull(true))
+ })
+ if(o){
+ bind('pull73',()=>pull(true))
+ bind('off73',async()=>{
+ if(!confirm('Удалить ожидающие правки и отключить связь? Заказы сохранятся.'))return
+ await api('off',o.key);[O,S,A].forEach(k=>localStorage.removeItem(k));box.close();toast('Ящик отключён')
+ })
+ }
+ }
+ function send(raw){
+ let count=0
+ try{
+ if(raw!=='test'){count=parse72(raw).length;if(!/^[\w,.;=~:/-]+$/.test(raw))throw Error('Проверь ссылку')}
+ }catch(e){show7('Проверь ссылку',msg);$('status73').textContent=e.message;return}
+ if(get(O)){if(raw==='test')show7('Трекер открыт','Это устройство уже принимает правки.');else review72(raw);return}
+ const s=get(S)
+ show7(raw==='test'?'Проверка связи':'Отправить в трекер',msg+
+ (!s?'<label>Код из трекера · Настройки → Правки по ссылке<input id="code73" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000"></label>':'')+
+ btn('send73',s?'Отправить в трекер':'Связать и отправить',true)+(s?btn('reset73','Ввести новый код'):'')+
+ (count?'<details><summary>Текст правок</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="raw73"></pre></details>'+btn('local73','Проверить в этом браузере'):''))
+ const st=$('status73')
+ st.textContent=count?'Команд в пакете — '+count+'. Проверишь суммы в трекере до сохранения.':'Пробное сообщение. Заказы не изменятся.'
+ if(count){$('raw73').textContent=raw;$('local73').onclick=()=>review72(raw)}
+ if(s)$('reset73').onclick=()=>{localStorage.removeItem(S);send(raw)}
+ bind('send73',async()=>{
+ let sender=get(S)
+ if(!sender){
+ const code=$('code73').value.replace(/\s/g,'')
+ if(!/^\d{12}$/.test(code))throw Error('Введи 12 цифр из трекера.')
+ const key=hex(bytes(32)),r=await api('join',key,{code});sender={key,pub:r.pub};put(S,sender)
+ }
+ const id=hex(new Uint8Array(await sub.digest('SHA-256',enc(sender.key+'|'+(raw==='test'?hex(bytes(16)):raw)))))
+ const r=await api('send',sender.key,{id,data:await seal(sender.pub,raw)})
+ if(st.isConnected)show7(r.finished?'Уже обработано':'✓ Отправлено','<p>'+(r.finished?'Этот пакет уже закрыт.':(r.duplicate?'Пакет уже в ящике. ':'')+'Открой трекер с главного экрана iPhone.')+'</p>')
+ })
+ }
+ let busy=false
+ async function done(id){
+ put(A,id);box.close()
+ try{await api('ack',get(O).key,{id});if(get(A)===id)localStorage.removeItem(A)}
+ catch{toast('Закрытие пакета повторится при подключении')}
+ }
+ async function pull(manual=false){
+ if(busy||(!manual&&(document.hidden||editingId!==null||document.querySelector('dialog[open]')&&!$('pull73'))))return
+ const o=get(O);if(!o)return
+ busy=true
+ try{
+ const ack=get(A),r=await api(ack?'ack':'pull',o.key,ack?{id:ack}:{})
+ if(ack&&get(A)===ack)localStorage.removeItem(A)
+ if(!r.item){if($('pull73'))$('status73').textContent=r.paired?'Связь есть. Новых правок нет.':'Жду привязки браузера.';return}
+ const {data,id,expiry}=r.item
+ let raw
+ try{raw=await unlock(o,data)}catch{raw=null}
+ if(get(O)?.key!==o.key||editingId!==null||document.querySelector('dialog[open]')&&!$('pull73'))return
+ if(raw==='test'||!raw){
+ show7(raw?'✓ Связь работает':'Не удалось прочитать пакет','<p>Заказы не изменились.</p>'+btn('test73',raw?'Готово':'Отклонить',true))
+ $('test73').onclick=()=>done(id);return
+ }
+ review72(raw,{id,expiry})
+ }catch(e){if($('pull73'))$('status73').textContent=e.message;else if(manual)toast(e.message)}
+ finally{busy=false}
+ }
+ function route(){
+ if(!location.hash.startsWith('#send='))return
+ const x=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search)
+ try{send(decodeURIComponent(x))}catch{show7('Ошибка','Проверь ссылку и доступ к памяти браузера.')}
+ }
+ $('mail73').onclick=settings
+ window.addEventListener('hashchange',route)
+ window.addEventListener('pageshow',()=>pull())
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})
+ window.addEventListener('focus',()=>pull())
+ return {route,done}
+})()
+;switch6('timer');checkHash7();hash72();mailbox73.route();
+
+$('startBtn').addEventListener('click',start);$('stopBtn').addEventListener('click',stop);$('cancelBtn').addEventListener('click',cancelTimer);
+$('editForm').addEventListener('submit',saveOrder);$('closeModal').addEventListener('click',closeModal);$('deleteOrder').addEventListener('click',eraseOrder);
+['editHours','editMinutes','editSeconds','editTips','editBase','miles6'].forEach(id=>$(id).addEventListener('input',updateEditEstimate));
+$('addManual').addEventListener('click',addManual);
+$('prevDay').addEventListener('click',()=>{dateView=changeDate(dateView,-1);refreshFull(true)});
+$('nextDay').addEventListener('click',()=>{if(dateView>=localDate())return;dateView=changeDate(dateView,1);refreshFull(true)});
+$('todayBtn').addEventListener('click',()=>{dateView=localDate();refreshFull(true)});
+document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{state.settings.goal=Number(b.dataset.goal);save();refreshFull()}));
+$('customGoalBtn').addEventListener('click',()=>{const v=prompt('Цель на день, $',String(state.settings.goal));if(v===null)return;const n=validGoal(v.trim().replace(',','.'));if(n===null){toast('Введи сумму от $0.01 до $100000');return}state.settings.goal=n;save();refreshFull()});
+$('rate').value=state.settings.rate.toFixed(2);$('rate').addEventListener('change',()=>{state.settings.rate=clamp($('rate').value,.01,3);$('rate').value=state.settings.rate.toFixed(2);save();refreshFull()});
+function updateOnline(){const h=clamp($('onlineHours').value,0,48),m=clamp($('onlineMinutes').value,0,59);state.onlineByDate[dateView]=Math.floor(h*60+m);save();updateSummary()}
+$('onlineHours').addEventListener('change',updateOnline);$('onlineMinutes').addEventListener('change',updateOnline);
+$('exportBtn').addEventListener('click',exportData);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',e=>importData(e.target));$('eraseBtn').addEventListener('click',eraseAll);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFull()});
+window.addEventListener('pageshow',()=>refreshFull());
+refreshFull(true);setInterval(tick,1000);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+})();
+
+const helpTexts67={time:['Осталось отработать','Примерное время на активных заказах до дневной цели. Ожидание заказов не считается. Полученные чаевые сокращают это время.'],forecast:['Прогноз заработка','Сколько ты заработал с учётом чаевых и расчётной доплаты Prop 22. Реальная сумма может отличаться.'],law:['Что такое Adjustment?','В Калифорнии закон Prop 22 гарантирует минимальную оплату за активное время и мили. Если платформа заплатила меньше положенного за расчётный период, она доплачивает разницу. Это Adjustment. Закон один для платформ, на которые он распространяется, но даты и суммы выплат могут отличаться. Чаевые не уменьшают доплату.'],accruing:['Доплата накапливается','Ты ещё работаешь в текущем периоде. Приложение считает, сколько платформа предположительно доплатит. Сумма ещё может измениться.'],waiting:['Ждём выплату','Неделя или две недели работы уже закончились. Здесь расчётная доплата за завершённые периоды, которую ты ещё не отметил как полученную.'],received:['Фактические выплаты','Когда получишь доплату, открой нужную платформу и период и нажми «Внести выплату». Укажи реальную сумму, чтобы сравнить её с расчётом приложения. Начисление учитывается в календаре по дате начисления, а не по датам старых заказов. По умолчанию мы считаем по $0.40 за активную минуту с учётом миль, без чаевых, чтобы не завышать прогноз. Реальная доплата может быть больше или меньше. Если указаны мили, используется расчёт по времени и милям.'],date:['Дата выплаты','Примерная дата начисления доплаты. Платформа может выплатить её раньше или позже.'],base:['Base Pay','Оплата от платформы за заказ без чаевых.'],tips:['Чаевые','Деньги от клиента сверх оплаты платформы.'],miles:['Активные мили','Мили с принятия заказа до его завершения. Если не знаешь, оставь поле пустым.'],rate:['Ставка за минуту','Примерный заработок за активную минуту с учётом миль, без чаевых. По умолчанию $0.40.'],backup:['Резервная копия','Сохрани файл с историей и настройками, чтобы восстановить их при смене телефона.']};
+const hd67=document.createElement('dialog');hd67.className='helpdialog67';hd67.innerHTML='<h3 id="helpTitle67"></h3><p id="helpText67"></p><button type="button" class="softButton">Понятно</button>';document.body.append(hd67);hd67.querySelector('button').onclick=()=>hd67.close();document.addEventListener('click',e=>{const b=e.target.closest('[data-help67]');if(!b)return;e.preventDefault();e.stopPropagation();const t=helpTexts67[b.dataset.help67];if(t){hd67.querySelector('h3').textContent=t[0];hd67.querySelector('p').textContent=t[1];if(!hd67.open)hd67.showModal()}},true);
+for(const [id,key] of [['editTips','tips'],['miles6','miles'],['rate','rate']]){const el=document.querySelector('label[for="'+id+'"]');if(el)el.insertAdjacentHTML('beforeend',' <button type="button" class="help67" data-help67="'+key+'">?</button>')}
+</script>
+</body>
+</html>
