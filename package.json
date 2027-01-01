@@ -1,0 +1,18 @@
+{
+  "name": "prop22-tracker",
+  "version": "7.4.0",
+  "private": true,
+  "description": "Local-first delivery tracking PWA with an optional Cloudflare Pages mail relay",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev app --ip 127.0.0.1 --port 8788 --d1 MAIL=00000000-0000-4000-8000-000000000001",
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

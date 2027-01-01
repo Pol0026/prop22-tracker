@@ -1,0 +1,34 @@
+# Development tools and local state
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.local
+.DS_Store
+*.log
+# Credentials and private configuration
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secrets*.json
+# Never commit user data, browser profiles, database snapshots, or reports
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+*.dump
+*.backup
+prop22-backup*
+prop22-patch*
+prop22-corrections*
+/backups/
+/reports/
+/private/
+/browser-profile/
+/data/
